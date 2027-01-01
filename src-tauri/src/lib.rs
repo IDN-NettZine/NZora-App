@@ -4,10 +4,10 @@ use std::{
     io::{Read, Write},
     net::TcpListener,
     path::PathBuf,
-    process::Command,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 use tauri::{AppHandle, Manager};
+use tauri_plugin_opener::OpenerExt;
 
 // Kunci disimpan di folder data aplikasi pada perangkat ini, tidak ikut di build.
 fn config_path(app: &AppHandle) -> Result<PathBuf, String> {
@@ -196,31 +196,10 @@ fn gen_token(seed_extra: u64) -> String {
     base64url(&combined)
 }
 
-fn open_browser(url: &str) -> Result<(), String> {
-    #[cfg(target_os = "windows")]
-    {
-        Command::new("cmd")
-            .args(["/C", "start", "", url])
-            .spawn()
-            .map_err(|e| format!("Gagal membuka browser: {}", e))?;
-        return Ok(());
-    }
-    #[cfg(target_os = "macos")]
-    {
-        Command::new("open")
-            .arg(url)
-            .spawn()
-            .map_err(|e| format!("Gagal membuka browser: {}", e))?;
-        return Ok(());
-    }
-    #[cfg(all(not(target_os = "windows"), not(target_os = "macos")))]
-    {
-        Command::new("xdg-open")
-            .arg(url)
-            .spawn()
-            .map_err(|e| format!("Gagal membuka browser: {}", e))?;
-        return Ok(());
-    }
+fn open_browser(app: &AppHandle, url: &str) -> Result<(), String> {
+    app.opener()
+        .open_url(url, None::<&str>)
+        .map_err(|e| format!("Gagal membuka browser: {}", e))
 }
 
 #[tauri::command]
@@ -249,7 +228,7 @@ async fn google_oauth_login(app: AppHandle) -> Result<Value, String> {
         url_encode(&state),
     );
 
-    open_browser(&auth_url)?;
+    open_browser(&app, &auth_url)?;
 
     let expected_state = state.clone();
     let code = tauri::async_runtime::spawn_blocking(move || -> Result<String, String> {
@@ -408,6 +387,7 @@ async fn ask_gemini(app: AppHandle, prompt: String, as_json: bool) -> Result<Str
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
             save_key,
             ask_gemini,
