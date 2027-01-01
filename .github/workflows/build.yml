@@ -3,7 +3,7 @@ name: Build NZora
 on: [push, workflow_dispatch]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   windows:
@@ -102,3 +102,39 @@ jobs:
           name: nzora-android
           path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
+
+  release:
+    name: Publish Release
+    needs: [windows, android]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Windows Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nzora-windows
+          path: artifacts/windows
+
+      - name: Download Android Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nzora-android
+          path: artifacts/android
+
+      - name: Prepare Release Files
+        run: |
+          mkdir -p release-assets
+          EXE_FILE=$(find artifacts/windows -type f -name "*.exe" | head -n 1)
+          APK_FILE=$(find artifacts/android -type f -name "*.apk" | head -n 1)
+          cp "$EXE_FILE" release-assets/nzora-windows.exe
+          cp "$APK_FILE" release-assets/nzora-android.apk
+
+      - name: Upload to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: NZora Latest Build
+          prerelease: false
+          files: |
+            release-assets/nzora-windows.exe
+            release-assets/nzora-android.apk
