@@ -8,7 +8,7 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Ubuntu:wght@500;700&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -16,95 +16,100 @@
          DESIGN TOKENS — LIGHT (MATTE STONE & EMERALD-TEAL)
          ========================================================= */
       :root {
-        --bg: #f1f3f1;
+        --bg: #f3f5fa;
         --sf: #ffffff;
-        --sf-soft: #f7f9f7;
-        --tx: #111816;
-        --mu: #5c6864;
-        --ln: rgba(17, 24, 22, 0.08);
-        --ln-strong: rgba(17, 24, 22, 0.14);
-        --ac: #0d6e5d;
-        --ac-soft: rgba(13, 110, 93, 0.1);
+        --sf-soft: #f8fafd;
+        --tx: #0f172a;
+        --mu: #64748b;
+        --ln: rgba(15, 23, 42, 0.08);
+        --ln-strong: rgba(15, 23, 42, 0.14);
+        --ac: #0d9488;
+        --ac-2: #6366f1;
+        --ac-soft: rgba(13, 148, 136, 0.11);
         --on: #ffffff;
         --hi: #d97706;
-        --hi-soft: rgba(217, 119, 6, 0.14);
-        --dn: #c83e3e;
-        --dn-soft: rgba(200, 62, 62, 0.12);
-        --pn-1: #0d2b24;
-        --pn-2: #071915;
-        --pt: #f3f7f5;
-        --glass: rgba(255, 255, 255, 0.78);
-        --shadow-sm: 0 1px 2px rgba(10, 18, 15, 0.04);
+        --hi-soft: rgba(217, 119, 6, 0.12);
+        --dn: #dc2626;
+        --dn-soft: rgba(220, 38, 38, 0.1);
+        --pn-1: #0f2928;
+        --pn-2: #171a38;
+        --pt: #f8fafc;
+        --glass: rgba(255, 255, 255, 0.84);
+        --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
         --shadow-md:
-          0 10px 28px -14px rgba(10, 18, 15, 0.12),
-          0 2px 6px rgba(10, 18, 15, 0.04);
-        --shadow-lg: 0 24px 48px -20px rgba(7, 25, 21, 0.35);
-        --radius-card: 22px;
-        --radius-input: 14px;
+          0 8px 24px -12px rgba(15, 23, 42, 0.09),
+          0 1px 2px rgba(15, 23, 42, 0.03);
+        --shadow-lg: 0 20px 44px -16px rgba(15, 23, 42, 0.25);
+        --radius-card: 18px;
+        --radius-input: 12px;
+        --font-display: "Ubuntu", system-ui, -apple-system, sans-serif;
+        --font-body: "Inter", system-ui, -apple-system, sans-serif;
         box-sizing: border-box;
         padding-top: env(safe-area-inset-top, 0px);
         padding-bottom: env(safe-area-inset-bottom, 0px);
       }
 
       /* =========================================================
-         DESIGN TOKENS — DARK (OBSIDIAN SLATE & MINT-EMERALD)
+         DESIGN TOKENS — DARK (MIDNIGHT GLASS & EMERALD-INDIGO)
          ========================================================= */
       @media (prefers-color-scheme: dark) {
         :root:not([data-theme="light"]) {
-          --bg: #0c1110;
-          --sf: #141c1a;
-          --sf-soft: #1a2422;
-          --tx: #ecf1ee;
-          --mu: #8fa09b;
-          --ln: rgba(236, 241, 238, 0.08);
-          --ln-strong: rgba(236, 241, 238, 0.16);
-          --ac: #5ed4b5;
-          --ac-soft: rgba(94, 212, 181, 0.14);
-          --on: #071d17;
-          --hi: #f5b95b;
-          --hi-soft: rgba(245, 185, 91, 0.16);
-          --dn: #f27474;
-          --dn-soft: rgba(242, 116, 116, 0.16);
-          --pn-1: #11352c;
-          --pn-2: #091d18;
-          --pt: #f0f6f3;
-          --glass: rgba(20, 28, 26, 0.78);
-          --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+          --bg: #070b12;
+          --sf: #0f1623;
+          --sf-soft: #161f30;
+          --tx: #f1f5f9;
+          --mu: #94a3b8;
+          --ln: rgba(148, 163, 184, 0.11);
+          --ln-strong: rgba(148, 163, 184, 0.2);
+          --ac: #34d399;
+          --ac-2: #818cf8;
+          --ac-soft: rgba(52, 211, 153, 0.13);
+          --on: #041d15;
+          --hi: #fbbf24;
+          --hi-soft: rgba(251, 191, 36, 0.15);
+          --dn: #f87171;
+          --dn-soft: rgba(248, 113, 113, 0.15);
+          --pn-1: #0e2c28;
+          --pn-2: #1a183b;
+          --pt: #f8fafc;
+          --glass: rgba(15, 22, 35, 0.84);
+          --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
           --shadow-md:
-            0 14px 32px -16px rgba(0, 0, 0, 0.55),
+            0 12px 30px -16px rgba(0, 0, 0, 0.65),
             0 0 0 1px rgba(255, 255, 255, 0.03);
           --shadow-lg:
-            0 26px 52px -20px rgba(0, 0, 0, 0.7),
-            0 0 40px -12px rgba(94, 212, 181, 0.18);
+            0 24px 52px -18px rgba(0, 0, 0, 0.75),
+            0 0 42px -14px rgba(99, 102, 241, 0.28);
           color-scheme: dark;
         }
       }
       :root[data-theme="dark"] {
-        --bg: #0c1110;
-        --sf: #141c1a;
-        --sf-soft: #1a2422;
-        --tx: #ecf1ee;
-        --mu: #8fa09b;
-        --ln: rgba(236, 241, 238, 0.08);
-        --ln-strong: rgba(236, 241, 238, 0.16);
-        --ac: #5ed4b5;
-        --ac-soft: rgba(94, 212, 181, 0.14);
-        --on: #071d17;
-        --hi: #f5b95b;
-        --hi-soft: rgba(245, 185, 91, 0.16);
-        --dn: #f27474;
-        --dn-soft: rgba(242, 116, 116, 0.16);
-        --pn-1: #11352c;
-        --pn-2: #091d18;
-        --pt: #f0f6f3;
-        --glass: rgba(20, 28, 26, 0.78);
-        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --bg: #070b12;
+        --sf: #0f1623;
+        --sf-soft: #161f30;
+        --tx: #f1f5f9;
+        --mu: #94a3b8;
+        --ln: rgba(148, 163, 184, 0.11);
+        --ln-strong: rgba(148, 163, 184, 0.2);
+        --ac: #34d399;
+        --ac-2: #818cf8;
+        --ac-soft: rgba(52, 211, 153, 0.13);
+        --on: #041d15;
+        --hi: #fbbf24;
+        --hi-soft: rgba(251, 191, 36, 0.15);
+        --dn: #f87171;
+        --dn-soft: rgba(248, 113, 113, 0.15);
+        --pn-1: #0e2c28;
+        --pn-2: #1a183b;
+        --pt: #f8fafc;
+        --glass: rgba(15, 22, 35, 0.84);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
         --shadow-md:
-          0 14px 32px -16px rgba(0, 0, 0, 0.55),
+          0 12px 30px -16px rgba(0, 0, 0, 0.65),
           0 0 0 1px rgba(255, 255, 255, 0.03);
         --shadow-lg:
-          0 26px 52px -20px rgba(0, 0, 0, 0.7),
-          0 0 40px -12px rgba(94, 212, 181, 0.18);
+          0 24px 52px -18px rgba(0, 0, 0, 0.75),
+          0 0 42px -14px rgba(99, 102, 241, 0.28);
         color-scheme: dark;
       }
 
@@ -123,20 +128,17 @@
         overflow-x: hidden;
         color: var(--tx);
         font:
-          15px/1.55 "Manrope",
-          system-ui,
-          -apple-system,
-          sans-serif;
+          14.5px/1.6 var(--font-body);
         -webkit-font-smoothing: antialiased;
         background:
           radial-gradient(
-            900px 560px at 88% -8%,
-            color-mix(in srgb, var(--ac) 16%, transparent),
+            860px 520px at 90% -10%,
+            color-mix(in srgb, var(--ac) 11%, transparent),
             transparent 65%
           ),
           radial-gradient(
-            700px 460px at 8% 12%,
-            color-mix(in srgb, var(--hi) 7%, transparent),
+            680px 420px at 6% 10%,
+            color-mix(in srgb, var(--hi) 5%, transparent),
             transparent 70%
           ),
           var(--bg);
@@ -169,19 +171,29 @@
       nav button {
         flex: 1;
         position: relative;
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
         border: 0;
         border-radius: 999px;
         background: transparent;
         color: var(--mu);
-        font-size: 13px;
+        font-size: 11px;
         font-weight: 500;
-        padding: 11px 6px;
+        padding: 8px 4px;
         white-space: nowrap;
         box-shadow: none;
         transition:
           color 0.2s ease,
           background 0.2s ease,
           transform 0.16s ease;
+      }
+      nav button svg {
+        width: 18px;
+        height: 18px;
+        flex: none;
       }
       nav button:hover {
         color: var(--tx);
@@ -239,10 +251,13 @@
         }
         nav button {
           flex: 0;
+          flex-direction: row;
+          justify-content: flex-start;
+          gap: 11px;
           text-align: left;
-          font-size: 14.5px;
-          padding: 12px 16px;
-          border-radius: 14px;
+          font-size: 14px;
+          padding: 11px 14px;
+          border-radius: 12px;
         }
         nav button:after {
           left: 0;
@@ -279,16 +294,17 @@
         box-shadow: 0 6px 16px -8px var(--ac);
       }
       .brand-word {
+        font-family: var(--font-display);
         font-size: 21px;
         font-weight: 700;
-        letter-spacing: -0.045em;
+        letter-spacing: -0.03em;
         line-height: 1;
         color: var(--tx);
       }
       .brand-word span {
-        font-weight: 400;
+        font-weight: 500;
         color: var(--mu);
-        letter-spacing: -0.03em;
+        letter-spacing: -0.02em;
       }
 
       /* =========================================================
@@ -301,7 +317,7 @@
       }
       main.auth-mode {
         padding: 32px 18px 48px;
-        max-width: 480px;
+        max-width: 460px;
         min-height: 100vh;
         display: flex;
         flex-direction: column;
@@ -310,23 +326,132 @@
       @media (min-width: 900px) {
         main:not(.auth-mode) {
           margin: 0 auto;
-          padding: 44px 40px 80px 264px;
-          max-width: 1080px;
+          padding: 34px 36px 72px 256px;
+          max-width: 1280px;
         }
       }
 
+      /* =========================================================
+         BENTO DASHBOARD GRIDS & KPI STRIP
+         ========================================================= */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin: 14px 0 18px;
+      }
+      @media (min-width: 900px) {
+        .kpi-grid {
+          grid-template-columns: repeat(4, 1fr);
+          gap: 14px;
+        }
+      }
+      .kpi {
+        background: var(--sf);
+        border: 1px solid var(--ln);
+        border-radius: 18px;
+        padding: 16px 18px;
+        box-shadow: var(--shadow-md);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        transition: border-color 0.2s ease, transform 0.2s ease;
+      }
+      .kpi:hover {
+        border-color: color-mix(in srgb, var(--ac) 35%, var(--ln));
+      }
+      .kpi-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .kpi-ico {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        background: var(--ac-soft);
+        color: var(--ac);
+      }
+      .kpi-ico.hi {
+        background: var(--hi-soft);
+        color: var(--hi);
+      }
+      .kpi-ico.ind {
+        background: color-mix(in srgb, var(--ac-2) 15%, transparent);
+        color: var(--ac-2);
+      }
+      .dots-7 {
+        display: flex;
+        gap: 5px;
+        margin-top: 4px;
+      }
+      .dots-7 i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--ln-strong);
+      }
+      .dots-7 i.on {
+        background: var(--hi);
+        box-shadow: 0 0 8px color-mix(in srgb, var(--hi) 55%, transparent);
+      }
+      .kpi small {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--mu);
+      }
+      .kpi b {
+        font-family: var(--font-display);
+        font-size: 20px;
+        letter-spacing: -0.02em;
+        color: var(--tx);
+      }
+      .bento-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+      @media (min-width: 960px) {
+        .bento-2 {
+          grid-template-columns: 1.35fr 0.95fr;
+          gap: 18px;
+        }
+        .bento-even {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .bento-col {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .bento-col > .box {
+        margin: 0;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-display);
+      }
       h1 {
         font-weight: 700;
-        font-size: clamp(28px, 5.2vw, 46px);
-        letter-spacing: -0.045em;
-        line-height: 1.06;
+        font-size: clamp(28px, 5vw, 44px);
+        letter-spacing: -0.03em;
+        line-height: 1.1;
         margin: 0 0 10px;
       }
       h2 {
-        font-weight: 600;
+        font-weight: 500;
         font-size: 17.5px;
-        letter-spacing: -0.025em;
-        margin: 30px 0 12px;
+        letter-spacing: -0.015em;
+        margin: 28px 0 12px;
         color: var(--tx);
       }
       p {
@@ -757,10 +882,14 @@
       .box {
         background: var(--sf);
         border-radius: var(--radius-card);
-        padding: 22px 24px;
-        margin: 16px 0;
+        padding: 20px 22px;
+        margin: 14px 0;
         border: 1px solid var(--ln);
         box-shadow: var(--shadow-md);
+        transition: border-color 0.2s ease;
+      }
+      .box:hover {
+        border-color: var(--ln-strong);
       }
       .box h2 {
         margin-top: 0;
@@ -769,15 +898,20 @@
       .focus {
         background:
           radial-gradient(
-            120% 100% at 95% 0%,
-            rgba(94, 212, 181, 0.22),
+            130% 110% at 95% 0%,
+            rgba(129, 140, 248, 0.28),
             transparent 58%
           ),
-          linear-gradient(140deg, var(--pn-1), var(--pn-2));
+          radial-gradient(
+            90% 90% at 10% 100%,
+            rgba(52, 211, 153, 0.16),
+            transparent 60%
+          ),
+          linear-gradient(145deg, var(--pn-1), var(--pn-2));
         color: var(--pt);
-        border: 1px solid rgba(94, 212, 181, 0.22);
-        border-radius: 24px;
-        padding: 28px 30px;
+        border: 1px solid rgba(129, 140, 248, 0.28);
+        border-radius: 20px;
+        padding: 24px 26px;
         box-shadow: var(--shadow-lg);
         transform: perspective(900px) rotateX(var(--rx, 0deg))
           rotateY(var(--ry, 0deg));
@@ -1025,6 +1159,18 @@
         background: linear-gradient(90deg, transparent, var(--hi), transparent);
         animation: sw 1.3s ease-in-out infinite;
       }
+      body.mini-mode nav,
+      body.mini-mode main > *:not(.focus) {
+        display: none !important;
+      }
+      body.mini-mode main {
+        padding: 12px !important;
+        max-width: 100% !important;
+      }
+      body.mini-mode .focus {
+        margin: 0 !important;
+        padding: 18px 20px !important;
+      }
       @keyframes sw {
         from {
           transform: translateX(-100%);
@@ -1122,11 +1268,15 @@
         name,
         wake: "05:00",
         sleep: "22:00",
-        busy: "Kuliah/Kerja 08:00-12:00\nMakan siang 12:00-13:00\nMakan malam 18:30-19:30",
-        mandatory: "Olahraga ringan (20)",
+        busy: "",
+        busyList: [],
+        mandatory: "",
+        mandatoryList: [],
         religion: "",
+        prayerOffset: 0,
         location: null,
         prayerTimes: null,
+        onboarded: false,
         energy: "sedang",
         goals: [],
         date: "",
@@ -1141,6 +1291,11 @@
         theme: "",
         notif: true,
         bestStreak: 0,
+        shieldUsedAt: 0,
+        shieldDates: [],
+        reflections: [],
+        badges: [],
+        weeklyReview: null,
         aiReward: "",
         aiRewardStreak: 0,
         geminiConfigured: false,
@@ -1158,11 +1313,13 @@
           const raw = localStorage.getItem(userDataKey(email));
           if (raw) {
             Object.assign(S, JSON.parse(raw));
+            if (S.goals?.length || S.log?.length) S.onboarded = true;
           } else {
             const legacy = localStorage.getItem(LEGACY_KEY);
             if (legacy) {
               Object.assign(S, JSON.parse(legacy));
               if (!S.name && fallbackName) S.name = fallbackName;
+              S.onboarded = true;
             }
           }
         } catch (e) {}
@@ -1198,7 +1355,12 @@
         toastMsg = "",
         toastTimer = null,
         notifiedToday = new Set(),
-        lastMinuteChecked = -1;
+        lastMinuteChecked = -1,
+        miniMode = false,
+        ambientMode = "off",
+        audioCtx = null,
+        audioNode = null,
+        reflMood = "Senang";
 
       function showToast(msg) {
         toastMsg = msg;
@@ -1216,6 +1378,10 @@
 
       function sendSystemNotif(title, body) {
         showToast(`${title}: ${body}`);
+        if (T) {
+          T.core.invoke("send_native_notif", { title, body }).catch(() => {});
+          return;
+        }
         if (typeof Notification !== "undefined" && Notification.permission === "granted") {
           try {
             new Notification(title, { body });
@@ -1223,16 +1389,78 @@
         }
       }
 
+      function setAmbient(mode) {
+        ambientMode = mode;
+        try {
+          if (audioNode) {
+            audioNode.stop();
+            audioNode.disconnect();
+            audioNode = null;
+          }
+        } catch (e) {}
+        if (mode === "off") return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const len = audioCtx.sampleRate * 2;
+          const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          let lastOut = 0;
+          for (let i = 0; i < len; i++) {
+            const white = Math.random() * 2 - 1;
+            if (mode === "brown") {
+              lastOut = (lastOut + 0.02 * white) / 1.02;
+              data[i] = lastOut * 2.5;
+            } else if (mode === "rain") {
+              lastOut = (lastOut + 0.06 * white) / 1.06;
+              data[i] = lastOut * 1.6;
+            } else {
+              data[i] = white * 0.25;
+            }
+          }
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.value = mode === "white" ? 2800 : mode === "rain" ? 1200 : 420;
+          const gain = audioCtx.createGain();
+          gain.gain.value = 0.22;
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          src.start();
+          audioNode = src;
+        } catch (e) {}
+      }
+
       const isLocked = () => S.lockedDate === day();
 
-      const busy = () =>
-        String(S.busy || "")
+      const busy = () => {
+        if (Array.isArray(S.busyList)) {
+          return S.busyList
+            .filter((b) => b && b.n && b.start && b.end && b.start < b.end)
+            .map((b) => ({ n: b.n, s: mn(b.start), e: mn(b.end), start: b.start, end: b.end }));
+        }
+        return String(S.busy || "")
           .split("\n")
           .map((l) => l.match(/^(.*?)\s*(\d\d?:\d\d)\s*-\s*(\d\d?:\d\d)/))
           .filter(Boolean)
-          .map((m) => ({ n: m[1] || "Sibuk", s: mn(m[2]), e: mn(m[3]) }));
+          .map((m) => ({ n: m[1] || "Sibuk", s: mn(m[2]), e: mn(m[3]), start: m[2], end: m[3] }));
+      };
 
       function parseMandatory() {
+        if (Array.isArray(S.mandatoryList)) {
+          return S.mandatoryList
+            .filter((m) => m && m.n)
+            .map((m, idx) => ({
+              id: "req_" + idx,
+              n: String(m.n).trim(),
+              d: Math.min(90, Math.max(10, +m.d || 20)),
+            }));
+        }
         return String(S.mandatory || "")
           .split("\n")
           .map((l) => l.trim())
@@ -1280,10 +1508,14 @@
       };
 
       const worship = () => {
+        const off = Number(S.prayerOffset) || 0;
         if (S.religion === "islam" && S.prayerTimes && S.prayerTimes.date === day() && Array.isArray(S.prayerTimes.list)) {
-          return S.prayerTimes.list;
+          return S.prayerTimes.list.map((w) => ({ ...w, s: Math.max(0, Math.min(1435, w.s + off)) }));
         }
-        return RELIGION_PRESETS[S.religion] || [];
+        return (RELIGION_PRESETS[S.religion] || []).map((w) => ({
+          ...w,
+          s: S.religion === "islam" ? Math.max(0, Math.min(1435, w.s + off)) : w.s,
+        }));
       };
 
       const isLocVerified = () => !!(S.location && S.location.verified && typeof S.location.lat === "number");
@@ -1572,6 +1804,7 @@
           riwayat: S.log.slice(-15).map((l) => [l.date, l.n, l.min]),
           jadwal: S.items.map((i) => [hm(i.s), i.n, i.d, i.st]),
           curhatTerbaru: S.chat.slice(0, 6).map((c) => ({ user: c.q, coach: c.a })),
+          refleksiTerbaru: (S.reflections || []).slice(-3),
           catatanPribadi: S.curhatNote || "",
         });
 
@@ -1635,6 +1868,26 @@
           const errStr = typeof e === "string" ? e : e?.message || "Gagal terhubung ke Gemini.";
           c.a = `${fallbackCoach(c.q)} (Catatan: Gemini belum aktif — ${errStr})`;
         }
+        show();
+      }
+
+      async function aiWeeklyReview() {
+        if (wait) return;
+        wait = true;
+        note = "Gemini sedang menganalisis progres 7 hari terakhirmu...";
+        show();
+        try {
+          const txt = await callGemini(
+            `Kamu adalah coach produktivitas NZora. Buat evaluasi mingguan singkat dan tajam (maksimal 5 kalimat, Bahasa Indonesia, tanpa markdown) untuk ${S.name || "pengguna"} berdasarkan data 7 hari terakhir: kebiasaan, progres, refleksi, dan saran konkret untuk minggu depan. Data: ` +
+              ctx(),
+            false,
+          );
+          S.weeklyReview = { date: day(), text: txt };
+          note = "Evaluasi mingguan AI selesai dibuat!";
+        } catch (e) {
+          note = typeof e === "string" ? e : "Gagal membuat evaluasi mingguan.";
+        }
+        wait = false;
         show();
       }
 
@@ -1791,10 +2044,12 @@
       function calcStreak() {
         let streak = 0;
         const todayStr = day();
-        const startOffset = (S.days[todayStr]?.done || 0) > 0 ? 0 : 1;
+        const shielded = new Set(S.shieldDates || []);
+        const startOffset =
+          (S.days[todayStr]?.done || 0) > 0 || shielded.has(todayStr) ? 0 : 1;
         for (let i = startOffset; i < 365; i++) {
           const dStr = ago(i);
-          if ((S.days[dStr]?.done || 0) > 0) {
+          if ((S.days[dStr]?.done || 0) > 0 || shielded.has(dStr)) {
             streak++;
           } else {
             break;
@@ -1803,6 +2058,50 @@
         if (streak > (S.bestStreak || 0)) S.bestStreak = streak;
         return streak;
       }
+
+      const shieldCooldownDays = () => {
+        if (!S.shieldUsedAt) return 0;
+        const diff = Date.now() - S.shieldUsedAt;
+        const rem = 14 * 864e5 - diff;
+        return rem > 0 ? Math.ceil(rem / 864e5) : 0;
+      };
+
+      function calcLevel() {
+        const xp =
+          S.log.reduce((a, l) => a + Math.max(5, l.min || 0), 0) +
+          calcStreak() * 20;
+        const tiers = [
+          { min: 0, lv: 1, title: "Perintis", next: 100 },
+          { min: 100, lv: 2, title: "Konsisten", next: 300 },
+          { min: 300, lv: 3, title: "Disiplin", next: 700 },
+          { min: 700, lv: 4, title: "Tangguh", next: 1500 },
+          { min: 1500, lv: 5, title: "Master", next: 3000 },
+        ];
+        let cur = tiers[0];
+        for (const t of tiers) if (xp >= t.min) cur = t;
+        const pc = Math.min(100, Math.round(((xp - cur.min) / (cur.next - cur.min)) * 100));
+        return { xp, ...cur, pc };
+      }
+
+      function unlockBadges(minsDone = 0) {
+        if (!Array.isArray(S.badges)) S.badges = [];
+        const add = (id) => {
+          if (!S.badges.includes(id)) S.badges.push(id);
+        };
+        if (new Date().getHours() < 7) add("early");
+        if (minsDone >= 60) add("deep");
+        if (calcStreak() >= 3) add("s3");
+        if (calcStreak() >= 7) add("s7");
+        if ((S.reflections || []).length > 0) add("refl");
+      }
+
+      const BADGE_META = {
+        early: "🌅 Early Bird",
+        deep: "🎯 Deep Focus (60m+)",
+        s3: "🔥 3-Day Warrior",
+        s7: "👑 7-Day Legend",
+        refl: "🌙 Reflektif",
+      };
 
       function streakRewardMessage(streak) {
         if (S.aiReward && S.aiRewardStreak === streak) return S.aiReward;
@@ -1895,10 +2194,44 @@
         </div>`;
       }
 
+      function renderOnboarding() {
+        return `<div class="auth-card">
+          <div style="margin-bottom:14px">${LOGO_HTML}</div>
+          <h1 style="font-size:28px">Halo, ${esc(S.name || "teman")}!</h1>
+          <p class="mu">Atur 3 hal singkat ini agar jadwal real-time kamu langsung siap.</p>
+          <div class="two">
+            <label>Jam bangun<input id="ob-w" type="time" value="${S.wake}"></label>
+            <label>Jam tidur<input id="ob-s" type="time" value="${S.sleep}"></label>
+          </div>
+          <label>Preferensi Ibadah / Agama (Opsional)<select id="ob-rel">
+            ${[
+              ["", "Tidak dipilih (Opsional)"],
+              ["islam", "Islam (Otomatis Adzan 5 Waktu)"],
+              ["kristen", "Kristen"],
+              ["katolik", "Katolik"],
+              ["hindu", "Hindu"],
+              ["buddha", "Buddha"],
+              ["konghucu", "Konghucu"],
+            ]
+              .map(([v, l]) => `<option value="${v}" ${v === (S.religion || "") ? "selected" : ""}>${l}</option>`)
+              .join("")}
+          </select></label>
+          <div class="box" style="padding:12px 14px;margin:14px 0;background:var(--sf-soft)">
+            <div class="row" style="justify-content:space-between">
+              <span style="font-size:13.5px">📍 <b>${isLocVerified() ? esc(S.location.city) : "Lokasi belum diverifikasi"}</b></span>
+              <button data-a="verifyloc" style="padding:6px 12px;font-size:13px">${isLocVerified() ? "✓ Terverifikasi" : "Verifikasi Lokasi"}</button>
+            </div>
+          </div>
+          ${note ? `<p class="mu" style="font-size:13px">${esc(note)}</p>` : ""}
+          <button class="p" style="width:100%;margin-top:8px" data-a="finishonboard">Mulai Hari Pertamaku →</button>
+        </div>`;
+      }
+
       const views = {
         today() {
           const x = stats(),
             streak = calcStreak(),
+            lv = calcLevel(),
             locked = isLocked(),
             h = new Date().getHours(),
             run = S.items.find((i) => i.st === "run"),
@@ -1928,17 +2261,60 @@
             .sort((a, b) => score(b) - score(a))
             .slice(0, S.energy === "rendah" ? 1 : 3);
 
-          return `<div class="hero">
+          const dashCirc = 125.66;
+          const dashOff = dashCirc - (x.pc / 100) * dashCirc;
+          const last7Dots = [6, 5, 4, 3, 2, 1, 0].map(
+            (n) => (S.days[ago(n)]?.done || 0) > 0 || (S.shieldDates || []).includes(ago(n)),
+          );
+
+          return `<div class="hero" style="min-height:176px;margin-bottom:4px">
             <div>
               <div class="row" style="gap:8px;margin-bottom:10px">
                 <div class="clock-pill" style="margin-bottom:0"><span class="clock-dot"></span><span id="rt-clock">${clockStr()}</span></div>
+                <span class="badge">Lv.${lv.lv} ${lv.title}</span>
                 ${isLocVerified() ? `<span class="badge">📍 ${esc(S.location.city)}</span>` : `<span class="badge hi">📍 Lokasi belum diverifikasi</span>`}
               </div>
               <h1>Selamat ${h < 11 ? "pagi" : h < 15 ? "siang" : h < 18 ? "sore" : "malam"}${S.name ? ", " + esc(S.name) : ""}</h1>
               <p class="mu">${new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
-              <p>${x.done} dari ${x.total} aktivitas selesai.${streak >= 3 ? ` <span class="badge hi">🔥 Streak ${streak} hari</span>` : streak > 0 ? ` <span class="badge">Streak ${streak} hari</span>` : ""}</p>
             </div>
-            <div id="scene" data-pc="${x.pc}"><div class="orb"><i></i><i></i></div><b>${x.pc}%</b></div>
+            <div id="scene" data-pc="${x.pc}" style="width:200px;height:200px"><div class="orb"><i></i><i></i></div><b>${x.pc}%</b></div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-top">
+                <small>Completion</small>
+                <svg width="46" height="46" viewBox="0 0 48 48" style="transform:rotate(-90deg)">
+                  <circle cx="24" cy="24" r="20" fill="none" stroke="var(--ln-strong)" stroke-width="5"/>
+                  <circle cx="24" cy="24" r="20" fill="none" stroke="var(--ac)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${dashCirc}" stroke-dashoffset="${dashOff}"/>
+                </svg>
+              </div>
+              <b>${x.pc}% <span style="font-size:13px;font-weight:500;color:var(--mu)">(${x.done}/${x.total})</span></b>
+            </div>
+            <div class="kpi">
+              <div class="kpi-top">
+                <small>Streak Aktif</small>
+                <span class="kpi-ico hi">🔥</span>
+              </div>
+              <b>${streak} Hari</b>
+              <div class="dots-7">${last7Dots.map((on) => `<i class="${on ? "on" : ""}"></i>`).join("")}</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-top">
+                <small>Level &amp; XP</small>
+                <span class="kpi-ico ind">⚡</span>
+              </div>
+              <b>Lv.${lv.lv} ${lv.title}</b>
+              <span class="mu" style="font-size:12px">${lv.xp} XP · ${lv.pc}% ke lv ${lv.lv + 1}</span>
+            </div>
+            <div class="kpi">
+              <div class="kpi-top">
+                <small>${S.religion === "islam" ? "Jadwal Adzan" : "Status Lokasi"}</small>
+                <span class="kpi-ico">📍</span>
+              </div>
+              <b>${isLocVerified() ? esc(S.location.city) : "Verifikasi"}</b>
+              <span class="mu" style="font-size:12px">${isLocVerified() ? (S.religion === "islam" ? "Kemenag lokal aktif" : "Real-time aktif") : "Wajib untuk real-time"}</span>
+            </div>
           </div>
 
           ${
@@ -1953,42 +2329,110 @@
               : `<div class="draft-banner"><span>📝 <b>Mode Rencana:</b> Susun atau minta rekomendasi Gemini, lalu kunci jika sudah siap.</span><button class="p" data-a="lockprogram" ${!isLocVerified() ? "disabled" : ""}>Oke, Kunci Program Hari Ini</button></div>`
           }
 
-          ${
-            !S.goals.length && !parseMandatory().length
-              ? `<div class="box"><h2>Belum ada tujuan</h2><p>Tambahkan tujuan atau hal wajib di Pengaturan agar NZora bisa menyusun harimu.</p><div class="row"><button class="p" data-a="tab:goals">Tambah tujuan</button><button data-a="demo">Isi contoh</button></div></div>`
-              : f
-                ? `<div class="box focus"><small>${run ? "Sedang berlangsung" : "Berikutnya pukul " + hm(f.s)}</small><h1>${esc(f.n)}</h1><p>${run ? `<b id="tm"></b> dari ${f.d} menit` : f.d + " menit"}</p><button class="p" data-a="${run ? "done" : "start"}:${f.id}">${run ? "Selesai" : "Mulai"}</button></div>`
-                : ""
-          }
+          <div class="bento-2">
+            <div class="bento-col">
+              ${
+                !S.goals.length && !parseMandatory().length
+                  ? `<div class="box"><h2>Belum ada tujuan</h2><p>Tambahkan tujuan atau hal wajib di Pengaturan agar NZora bisa menyusun harimu.</p><div class="row"><button class="p" data-a="tab:goals">Tambah tujuan</button><button data-a="demo">Isi contoh</button></div></div>`
+                  : f
+                    ? `<div class="box focus">
+                        <small>${run ? "Sedang berlangsung" : "Berikutnya pukul " + hm(f.s)}</small>
+                        <h1>${esc(f.n)}</h1>
+                        <p>${run ? `<b id="tm"></b> dari ${f.d} menit` : f.d + " menit"}</p>
+                        <div class="row">
+                          <button class="p" data-a="${run ? "done" : "start"}:${f.id}">${run ? "Selesai" : "Mulai"}</button>
+                          ${
+                            run
+                              ? `<select id="amb" style="width:auto;background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.22)">
+                                  ${[
+                                    ["off", "🔇 Tanpa suara"],
+                                    ["rain", "🌧️ Hujan lembut"],
+                                    ["brown", "🌊 Brown noise"],
+                                    ["white", "☕ White noise"],
+                                  ]
+                                    .map(
+                                      (o) =>
+                                        `<option value="${o[0]}" ${o[0] === ambientMode ? "selected" : ""} style="color:#111">${o[1]}</option>`,
+                                    )
+                                    .join("")}
+                                </select>
+                                ${T ? `<button data-a="togglemini" style="background:rgba(255,255,255,0.14);color:#fff;border:1px solid rgba(255,255,255,0.25)">${miniMode ? "⛶ Mode Penuh" : "📌 Mini Timer"}</button>` : ""}`
+                              : ""
+                          }
+                        </div>
+                      </div>`
+                    : ""
+              }
 
-          <div class="row">
-            <span>Energi</span>
-            <select id="en" style="width:auto" ${locked ? "disabled" : ""}>${["rendah", "sedang", "tinggi"].map((e) => `<option ${e === S.energy ? "selected" : ""}>${e}</option>`).join("")}</select>
-            <button data-a="plan" ${locked ? "disabled" : ""}>Susun ulang</button>
-            <button data-a="aiplan" ${locked || !isLocVerified() ? "disabled" : ""}>✨ Rekomendasi Gemini</button>
-          </div>
-          <p role="status" class="mu">${esc(note)}</p>
+              <div class="box">
+                <div class="row" style="justify-content:space-between;margin-bottom:14px">
+                  <h2 style="margin:0">Jadwal Hari Ini</h2>
+                  <div class="row" style="gap:8px">
+                    <select id="en" style="width:auto;padding:7px 30px 7px 12px;font-size:13px" ${locked ? "disabled" : ""}>${["rendah", "sedang", "tinggi"].map((e) => `<option ${e === S.energy ? "selected" : ""}>Energi: ${e}</option>`).join("")}</select>
+                    <button data-a="plan" style="padding:7px 13px;font-size:13px" ${locked ? "disabled" : ""}>Susun ulang</button>
+                    <button data-a="aiplan" style="padding:7px 13px;font-size:13px" ${locked || !isLocVerified() ? "disabled" : ""}>✨ Gemini</button>
+                  </div>
+                </div>
+                ${note ? `<p role="status" class="mu" style="font-size:13px;margin-bottom:12px">${esc(note)}</p>` : ""}
+                ${
+                  all
+                    .map((i) =>
+                      i.fix
+                        ? `<div class="it ${i.st}"><small>${hm(i.s)}</small><div><b>${esc(i.n)}</b> <span class="badge">Rutinitas</span><br><small>${i.d} menit. Kewajiban tetap harian.</small>${i.st === "todo" ? `<div class="row"><button data-a="donefix:${i.id}">Selesai</button></div>` : ""}</div></div>`
+                        : i.rel
+                          ? `<div class="it ${i.st}"><small>${hm(i.s)}</small><div><b>${esc(i.n)}</b> <span class="badge hi">Ibadah</span><br><small>${i.d} menit. Pengingat ibadah harian.</small>${i.st === "todo" ? `<div class="row"><button data-a="donerel:${i.id}">Selesai</button></div>` : ""}</div></div>`
+                          : `<div class="it ${i.st}"><small>${hm(i.s)}</small><div><b>${esc(i.n)}</b> ${i.req ? `<span class="badge">Wajib</span>` : ""}<br><small>${i.d} menit. ${esc(i.why)}</small>${
+                              i.st === "todo" || i.st === "run"
+                                ? `<div class="row"><button data-a="${i.st === "run" ? "done" : "start"}:${i.id}">${i.st === "run" ? "Selesai" : "Mulai"}</button>${!locked ? `<button data-a="move:${i.id}">Jadwalkan ulang</button>` : ""}</div>`
+                                : i.st === "skip"
+                                  ? "<br><small>Dilepas</small>"
+                                  : ""
+                            }</div></div>`,
+                    )
+                    .join("") || '<p class="mu">Belum ada jadwal hari ini. Tambahkan tujuan atau hal wajib di Pengaturan.</p>'
+                }
+              </div>
+            </div>
 
-          ${free >= 15 && S.goals.length && !locked ? `<h2>Ada waktu kosong ${free} menit</h2><div class="row">${rec.map((g) => `<button data-a="add:${g.id}">${esc(idea(g) ? idea(g).n : g.n)}, ${Math.min(free, g.dur, 45)} mnt</button>`).join("")}<button data-a="rest">Istirahat dulu</button></div>` : ""}
+            <div class="bento-col">
+              ${
+                free >= 15 && S.goals.length && !locked
+                  ? `<div class="box">
+                      <h2>⏱️ Waktu Kosong (${free} mnt)</h2>
+                      <p class="mu" style="font-size:13px;margin-bottom:10px">Manfaatkan jeda sekarang untuk progres cepat:</p>
+                      <div class="row">${rec.map((g) => `<button data-a="add:${g.id}">${esc(idea(g) ? idea(g).n : g.n)}, ${Math.min(free, g.dur, 45)} mnt</button>`).join("")}<button data-a="rest">Istirahat</button></div>
+                    </div>`
+                  : ""
+              }
 
-          <h2>Jadwal hari ini</h2>
-          ${
-            all
-              .map((i) =>
-                i.fix
-                  ? `<div class="it ${i.st}"><small>${hm(i.s)}</small><div><b>${esc(i.n)}</b> <span class="badge">Rutinitas</span><br><small>${i.d} menit. Kewajiban tetap harian.</small>${i.st === "todo" ? `<div class="row"><button data-a="donefix:${i.id}">Selesai</button></div>` : ""}</div></div>`
-                  : i.rel
-                    ? `<div class="it ${i.st}"><small>${hm(i.s)}</small><div><b>${esc(i.n)}</b> <span class="badge hi">Ibadah</span><br><small>${i.d} menit. Pengingat ibadah harian.</small>${i.st === "todo" ? `<div class="row"><button data-a="donerel:${i.id}">Selesai</button></div>` : ""}</div></div>`
-                    : `<div class="it ${i.st}"><small>${hm(i.s)}</small><div><b>${esc(i.n)}</b> ${i.req ? `<span class="badge">Wajib</span>` : ""}<br><small>${i.d} menit. ${esc(i.why)}</small>${
-                      i.st === "todo" || i.st === "run"
-                        ? `<div class="row"><button data-a="${i.st === "run" ? "done" : "start"}:${i.id}">${i.st === "run" ? "Selesai" : "Mulai"}</button>${!locked ? `<button data-a="move:${i.id}">Jadwalkan ulang</button>` : ""}</div>`
-                        : i.st === "skip"
-                          ? "<br><small>Dilepas</small>"
-                          : ""
-                    }</div></div>`,
-              )
-              .join("") || '<p class="mu">Belum ada jadwal.</p>'
-          }`;
+              <div class="box">
+                <h2>🌙 Refleksi Harian (1 Menit)</h2>
+                ${
+                  (S.reflections || []).find((r) => r.date === day())
+                    ? (() => {
+                        const rf = S.reflections.find((r) => r.date === day());
+                        return `<p>Mood hari ini: <span class="badge">${esc(rf.mood)}</span></p><p class="mu">"${esc(rf.text)}"</p>`;
+                      })()
+                    : `<p class="mu" style="font-size:13.5px">Bagaimana harimu? Catatan ini membantu Gemini menyusun program besok yang lebih pas.</p>
+                       <div class="row" style="margin:10px 0">${["Senang", "Biasa", "Lelah", "Stres"].map((m) => `<button data-a="setmood:${m}" class="${reflMood === m ? "p" : ""}" style="padding:6px 14px;font-size:13px">${m}</button>`).join("")}</div>
+                       <textarea id="refl-txt" rows="2" placeholder="Apa hal paling berarti atau kendala hari ini?"></textarea>
+                       <div class="row" style="margin-top:10px"><button class="p" data-a="saverefl">Simpan Refleksi</button></div>`
+                }
+              </div>
+
+              <div class="box">
+                <div class="row" style="justify-content:space-between;margin-bottom:8px">
+                  <h2 style="margin:0">💬 Coach Gemini</h2>
+                  <button data-a="tab:coach" style="padding:5px 12px;font-size:12.5px">Buka Chat</button>
+                </div>
+                ${
+                  S.chat.length
+                    ? `<p class="mu" style="font-size:13.5px">"${esc(S.chat[0].a.slice(0, 140))}${S.chat[0].a.length > 140 ? "..." : ""}"</p>`
+                    : `<p class="mu" style="font-size:13.5px">Lagi lelah atau butuh arahan? Cerita ke Coach Gemini agar program harianmu lebih sesuai.</p>`
+                }
+              </div>
+            </div>
+          </div>`;
         },
 
         goals() {
@@ -2051,7 +2495,9 @@
         },
 
         progress() {
-          const streak = calcStreak();
+          const streak = calcStreak(),
+            lv = calcLevel();
+          unlockBadges(0);
           const d = [6, 5, 4, 3, 2, 1, 0].map((n) => ({
               k: ago(n),
               m: S.log
@@ -2082,6 +2528,42 @@
                 </div>`
           }
 
+          <div class="box">
+            <div class="row" style="justify-content:space-between">
+              <b>⭐ Level ${lv.lv}: ${lv.title}</b>
+              <span class="badge">${lv.xp} XP</span>
+            </div>
+            <div class="bar"><i style="width:${lv.pc}%"></i></div>
+            <small class="mu">Menuju ${lv.next} XP. Setiap 1 menit fokus = 1 XP, ditambah bonus streak.</small>
+            ${
+              (S.badges || []).length
+                ? `<div class="row" style="margin-top:12px;gap:6px">${S.badges.map((b) => `<span class="badge hi">${BADGE_META[b] || b}</span>`).join("")}</div>`
+                : `<p class="mu" style="font-size:13px;margin-top:8px">Selesaikan aktivitas untuk membuka lencana pencapaian.</p>`
+            }
+          </div>
+
+          <div class="box">
+            <b>📊 Evaluasi Mingguan AI</b>
+            ${
+              S.weeklyReview
+                ? `<p style="margin-top:8px">${esc(S.weeklyReview.text)}</p><small class="mu">Diperbarui: ${S.weeklyReview.date}</small>`
+                : `<p class="mu" style="font-size:13.5px">Minta Gemini menganalisis pola fokus, refleksi, dan tujuanmu selama 7 hari terakhir.</p>`
+            }
+            <div class="row" style="margin-top:10px"><button data-a="aiweekly">✨ Buat Evaluasi Mingguan</button></div>
+          </div>
+
+          <div class="box">
+            <b>🛡️ Streak Shield (Izin Darurat)</b>
+            <p class="mu" style="font-size:13.5px">Melindungi streak-mu agar tidak putus saat kamu sakit atau ada kondisi darurat (jatah 1x setiap 14 hari).</p>
+            ${
+              (S.shieldDates || []).includes(day())
+                ? `<span class="badge">Aktif melindungi hari ini (${day()})</span>`
+                : shieldCooldownDays() > 0
+                  ? `<span class="badge hi">Tersedia lagi dalam ${shieldCooldownDays()} hari</span>`
+                  : `<button data-a="useshield">Aktifkan Izin Darurat Hari Ini</button>`
+            }
+          </div>
+
           <h2>Menit fokus 7 hari</h2>
           <div class="chart">${d.map((x) => `<div>${x.m}<i style="height:${(x.m / max) * 90}px"></i>${x.k.slice(8)}</div>`).join("")}</div>
           <h2>Waktu per tujuan, 7 hari</h2>
@@ -2103,8 +2585,11 @@
         settings() {
           const acc = AUTH.accounts.find((a) => a.email === AUTH.currentEmail);
           return `<h1>Pengaturan</h1>
-          <div class="box">
-            <h2>Profil & Tema</h2>
+          ${note ? `<p role="status" class="mu" style="margin-bottom:12px">${esc(note)}</p>` : ""}
+          <div class="bento-2 bento-even">
+            <div class="bento-col">
+              <div class="box">
+                <h2>Profil &amp; Tampilan</h2>
             <label>Nama panggilan<input id="sn" value="${esc(S.name)}"></label>
             <div class="two">
               <label>Tema tampilan<select id="th">${[
@@ -2129,33 +2614,81 @@
               </div>
               <small class="mu">Diperlukan agar waktu adzan akurat sesuai daerahmu dan fitur real-time aktif.</small>
             </div>
-            <label>Preferensi Ibadah / Agama (Opsional)<select id="srel">
-              ${[
-                ["", "Tidak dipilih (Opsional)"],
-                ["islam", "Islam (Otomatis 5 Waktu Sholat)"],
-                ["kristen", "Kristen (Saat Teduh, Renungan, Doa Malam)"],
-                ["katolik", "Katolik (Doa Pagi, Angelus, Doa Malam)"],
-                ["hindu", "Hindu (Puja Trisandya 3 Waktu)"],
-                ["buddha", "Buddha (Meditasi, Paritta, Metta)"],
-                ["konghucu", "Konghucu (Sembahyang Pagi & Refleksi Malam)"],
-              ]
-                .map(
-                  (r) =>
-                    `<option value="${r[0]}" ${r[0] === (S.religion || "") ? "selected" : ""}>${r[1]}</option>`,
-                )
-                .join("")}
-            </select></label>
+            <div class="two">
+              <label>Preferensi Ibadah / Agama (Opsional)<select id="srel">
+                ${[
+                  ["", "Tidak dipilih (Opsional)"],
+                  ["islam", "Islam (Otomatis 5 Waktu Sholat)"],
+                  ["kristen", "Kristen (Saat Teduh, Renungan, Doa Malam)"],
+                  ["katolik", "Katolik (Doa Pagi, Angelus, Doa Malam)"],
+                  ["hindu", "Hindu (Puja Trisandya 3 Waktu)"],
+                  ["buddha", "Buddha (Meditasi, Paritta, Metta)"],
+                  ["konghucu", "Konghucu (Sembahyang Pagi & Refleksi Malam)"],
+                ]
+                  .map(
+                    (r) =>
+                      `<option value="${r[0]}" ${r[0] === (S.religion || "") ? "selected" : ""}>${r[1]}</option>`,
+                  )
+                  .join("")}
+              </select></label>
+              <label>Koreksi waktu adzan (menit, ±)<input id="spoff" type="number" min="-15" max="15" value="${Number(S.prayerOffset) || 0}"></label>
+            </div>
             <div class="two">
               <label>Jam bangun<input id="sw" type="time" value="${S.wake}"></label>
               <label>Jam tidur (sebelum 24:00)<input id="ss" type="time" value="${S.sleep}"></label>
             </div>
-            <label>Kewajiban tetap (1 per baris, format: Nama HH:MM-HH:MM)<textarea id="sb" rows="4">${esc(S.busy)}</textarea></label>
-            <label>Hal wajib yang harus ada di setiap program (1 per baris, opsional durasi dalam kurung)<textarea id="smand" rows="3" placeholder="Contoh:&#10;Sholat 5 waktu (15)&#10;Olahraga ringan (20)">${esc(S.mandatory || "")}</textarea></label>
+            <div style="margin:14px 0">
+              <div style="font-size:13.5px;font-weight:600;color:var(--mu);margin-bottom:8px">Kewajiban tetap (tambah satu per satu)</div>
+              ${
+                busy().length
+                  ? busy()
+                      .map(
+                        (b, idx) =>
+                          `<div class="row" style="justify-content:space-between;padding:9px 12px;margin-bottom:6px;border-radius:12px;background:var(--sf-soft);border:1px solid var(--ln)">
+                            <span><b>${esc(b.n)}</b> <small class="mu">(${esc(b.start || hm(b.s))} - ${esc(b.end || hm(b.e))})</small></span>
+                            <button data-a="delbusy:${idx}" style="padding:4px 10px;font-size:12px" class="btn-danger">Hapus</button>
+                          </div>`,
+                      )
+                      .join("")
+                  : `<p class="mu" style="font-size:13px;margin:4px 0 10px">Belum ada kewajiban tetap. Tambahkan satu per satu di bawah.</p>`
+              }
+              <div class="two" style="margin-top:8px">
+                <label>Nama kegiatan<input id="bf-name" placeholder="Contoh: Kuliah / Kerja"></label>
+                <div class="two" style="gap:0 8px">
+                  <label>Mulai<input id="bf-start" type="time" value="08:00"></label>
+                  <label>Selesai<input id="bf-end" type="time" value="12:00"></label>
+                </div>
+              </div>
+              <button data-a="addbusy" style="margin-top:4px">+ Tambah Kewajiban</button>
+            </div>
+            <div style="margin:14px 0">
+              <div style="font-size:13.5px;font-weight:600;color:var(--mu);margin-bottom:8px">Hal wajib di setiap program (tambah satu per satu)</div>
+              ${
+                parseMandatory().length
+                  ? parseMandatory()
+                      .map(
+                        (m, idx) =>
+                          `<div class="row" style="justify-content:space-between;padding:9px 12px;margin-bottom:6px;border-radius:12px;background:var(--sf-soft);border:1px solid var(--ln)">
+                            <span><b>${esc(m.n)}</b> <small class="mu">(${m.d} menit)</small></span>
+                            <button data-a="delmand:${idx}" style="padding:4px 10px;font-size:12px" class="btn-danger">Hapus</button>
+                          </div>`,
+                      )
+                      .join("")
+                  : `<p class="mu" style="font-size:13px;margin:4px 0 10px">Belum ada hal wajib. Tambahkan satu per satu di bawah.</p>`
+              }
+              <div class="two" style="margin-top:8px">
+                <label>Nama hal wajib<input id="mf-name" placeholder="Contoh: Olahraga / Baca buku"></label>
+                <label>Durasi (menit)<input id="mf-dur" type="number" min="10" max="90" value="20"></label>
+              </div>
+              <button data-a="addmand" style="margin-top:4px">+ Tambah Hal Wajib</button>
+            </div>
             <button class="p" data-a="set">Simpan pengaturan</button>
           </div>
+            </div>
 
-          <div class="box">
-            <h2>AI Gemini</h2>
+            <div class="bento-col">
+              <div class="box">
+                <h2>AI Gemini</h2>
             <p class="mu" style="font-size:13.5px">Status: ${S.geminiConfigured ? '<span class="badge">API Key tersimpan</span>' : '<span class="badge hi">Belum diisi</span>'}. Gemini tetap membutuhkan API Key dari Google AI Studio agar Coach & Rekomendasi Program bisa berjalan.</p>
             <label>API key Gemini<input id="gk" type="password" autocomplete="off" placeholder="AIza..."></label>
             <label>Model Gemini (${S.geminiModels && S.geminiModels.length ? S.geminiModels.length + " model dari API-mu" : "default"})<select id="gm">
@@ -2181,13 +2714,26 @@
           </div>
 
           <div class="box">
+            <h2>Backup &amp; Sinkronisasi Data</h2>
+            <p class="mu" style="font-size:13.5px">Export datamu (tujuan, streak, curhat, progres) untuk dipindahkan ke perangkat lain atau disimpan sebagai cadangan.</p>
+            <div class="row" style="margin-top:10px">
+              <button data-a="exportdata">📥 Download Backup (.json)</button>
+              <button data-a="copybackup">📋 Salin Teks Backup</button>
+            </div>
+            <label style="margin-top:14px">Restore dari File Backup<input id="imp-file" type="file" accept=".json"></label>
+            <label>Atau tempel teks backup JSON<textarea id="imp-txt" rows="2" placeholder="{...}"></textarea></label>
+            <button data-a="importtxt">📤 Pulihkan Data</button>
+          </div>
+
+          <div class="box">
             <h2>Akun</h2>
             <p class="mu">Masuk sebagai <b>${esc(acc?.email || "-")}</b> (${acc?.provider === "google" ? "Google" : "Akun Lokal"})</p>
             <div class="row" style="margin-top:12px">
               <button class="btn-danger" data-a="logout">Logout</button>
             </div>
           </div>
-          <p role="status">${esc(note)}</p>`;
+            </div>
+          </div>`;
         },
       };
 
@@ -2212,12 +2758,28 @@
           return;
         }
 
+        if (!S.onboarded) {
+          nav.classList.add("hidden");
+          main.classList.add("auth-mode");
+          main.innerHTML = renderOnboarding();
+          renderModal();
+          return;
+        }
+
         roll();
         stats();
         save();
         nav.classList.remove("hidden");
         main.classList.remove("auth-mode");
+        document.body.classList.toggle("mini-mode", miniMode);
 
+        const NAV_ICONS = {
+          today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+          goals: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>',
+          coach: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+          progress: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>',
+          settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>',
+        };
         nav.innerHTML =
           `<div class="nav-brand">${LOGO_HTML}</div>` +
           [
@@ -2229,7 +2791,7 @@
           ]
             .map(
               (t) =>
-                `<button class="${t[0] === tab ? "on" : ""}" data-a="tab:${t[0]}">${t[1]}</button>`,
+                `<button class="${t[0] === tab ? "on" : ""}" data-a="tab:${t[0]}">${NAV_ICONS[t[0]]}<span>${t[1]}</span></button>`,
             )
             .join("");
         main.innerHTML = views[tab]();
@@ -2272,6 +2834,13 @@
               sendSystemNotif("Waktunya Aktivitas", `${item.n} (${item.d} menit) dimulai sekarang.`);
             }
           }
+          worship().forEach((w, idx) => {
+            const wid = "rel_" + idx;
+            if (w.s === curMin && !(S.doneReligion || []).includes(wid) && !notifiedToday.has(wid)) {
+              notifiedToday.add(wid);
+              sendSystemNotif("Pengingat Ibadah", `Waktunya ${w.n} (${w.d} menit).`);
+            }
+          });
         }
       }
 
@@ -2412,6 +2981,26 @@
           tab = v;
           edit = null;
         }
+        if (a === "finishonboard") {
+          const w = V("ob-w"),
+            s = V("ob-s");
+          if (w && s && w < s) {
+            S.wake = w;
+            S.sleep = s;
+          }
+          S.religion = V("ob-rel");
+          S.onboarded = true;
+          plan();
+          if (S.religion === "islam" && isLocVerified()) {
+            syncPrayerTimes().then(() => render());
+          }
+          render();
+          return;
+        }
+        if (a === "aiweekly") {
+          aiWeeklyReview();
+          return;
+        }
         if (a === "verifyloc") {
           verifyLocationNow();
           return;
@@ -2437,13 +3026,83 @@
         if (a === "done" && i) {
           const m = i.t ? Math.max(1, Math.round((Date.now() - i.t) / 6e4)) : i.d;
           i.st = "done";
+          setAmbient("off");
+          if (miniMode && T) {
+            miniMode = false;
+            T.core.invoke("set_mini_mode", { enable: false }).catch(() => {});
+          }
+          const usedMin = Math.min(m, i.d * 2);
           S.log.push({
             date: day(),
             g: i.g,
             n: i.n,
-            min: Math.min(m, i.d * 2),
+            min: usedMin,
           });
+          unlockBadges(usedMin);
           note = `Selesai: ${i.n}. ${m} menit tercatat.`;
+        }
+        if (a === "togglemini" && T) {
+          miniMode = !miniMode;
+          T.core.invoke("set_mini_mode", { enable: miniMode }).catch(() => {});
+          render();
+          return;
+        }
+        if (a === "setmood") {
+          reflMood = v;
+          render();
+          return;
+        }
+        if (a === "saverefl") {
+          const txt = V("refl-txt");
+          if (!txt) {
+            showToast("Tulis refleksi singkatmu dulu.");
+            return;
+          }
+          if (!Array.isArray(S.reflections)) S.reflections = [];
+          S.reflections = S.reflections.filter((r) => r.date !== day());
+          S.reflections.push({ date: day(), mood: reflMood, text: txt });
+          unlockBadges(0);
+          showToast("Refleksi malam tersimpan untuk Gemini!");
+        }
+        if (a === "useshield") {
+          if (shieldCooldownDays() > 0) {
+            showToast(`Streak Shield masih cooldown (${shieldCooldownDays()} hari lagi).`);
+            return;
+          }
+          if (!Array.isArray(S.shieldDates)) S.shieldDates = [];
+          if (!S.shieldDates.includes(day())) S.shieldDates.push(day());
+          S.shieldUsedAt = Date.now();
+          showToast("Streak Shield aktif! Streak-mu terlindungi hari ini.");
+        }
+        if (a === "exportdata") {
+          const blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const el = document.createElement("a");
+          el.href = url;
+          el.download = `nzora-backup-${day()}.json`;
+          el.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          note = "File backup JSON diunduh.";
+        }
+        if (a === "copybackup") {
+          navigator.clipboard?.writeText(JSON.stringify(S)).then(
+            () => showToast("Teks backup disalin ke clipboard!"),
+            () => showToast("Gagal menyalin otomatis, gunakan Download Backup."),
+          );
+          return;
+        }
+        if (a === "importtxt") {
+          try {
+            const parsed = JSON.parse(V("imp-txt"));
+            if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.goals)) {
+              throw "Format backup tidak valid.";
+            }
+            S = Object.assign(defaultState(S.name), parsed);
+            save();
+            note = "Data backup berhasil dipulihkan!";
+          } catch (err) {
+            note = "Gagal memulihkan backup: pastikan format JSON valid.";
+          }
         }
         if (a === "donefix") {
           if (!Array.isArray(S.doneFixed)) S.doneFixed = [];
@@ -2609,6 +3268,55 @@
           aiStreakReward(calcStreak());
           return;
         }
+        if (a === "addbusy") {
+          const bName = V("bf-name"),
+            bStart = V("bf-start"),
+            bEnd = V("bf-end");
+          if (!bName || !bStart || !bEnd || bStart >= bEnd) {
+            note = "Isi nama kegiatan serta jam mulai & selesai yang valid (jam selesai harus setelah jam mulai).";
+          } else {
+            if (!Array.isArray(S.busyList)) {
+              S.busyList = busy().map((x) => ({ n: x.n, start: x.start || hm(x.s), end: x.end || hm(x.e) }));
+            }
+            S.busyList.push({ n: bName, start: bStart, end: bEnd });
+            S.busy = "";
+            if (!isLocked()) plan();
+            note = `Kewajiban "${bName}" ditambahkan.`;
+          }
+        }
+        if (a === "delbusy") {
+          if (!Array.isArray(S.busyList)) {
+            S.busyList = busy().map((x) => ({ n: x.n, start: x.start || hm(x.s), end: x.end || hm(x.e) }));
+          }
+          S.busyList.splice(+v, 1);
+          S.busy = "";
+          if (!isLocked()) plan();
+          note = "Kewajiban tetap dihapus.";
+        }
+        if (a === "addmand") {
+          const mName = V("mf-name"),
+            mDur = Math.min(90, Math.max(10, parseInt(V("mf-dur"), 10) || 20));
+          if (!mName) {
+            note = "Isi nama hal wajib dulu.";
+          } else {
+            if (!Array.isArray(S.mandatoryList)) {
+              S.mandatoryList = parseMandatory().map((x) => ({ n: x.n, d: x.d }));
+            }
+            S.mandatoryList.push({ n: mName, d: mDur });
+            S.mandatory = "";
+            if (!isLocked()) plan();
+            note = `Hal wajib "${mName}" ditambahkan.`;
+          }
+        }
+        if (a === "delmand") {
+          if (!Array.isArray(S.mandatoryList)) {
+            S.mandatoryList = parseMandatory().map((x) => ({ n: x.n, d: x.d }));
+          }
+          S.mandatoryList.splice(+v, 1);
+          S.mandatory = "";
+          if (!isLocked()) plan();
+          note = "Hal wajib dihapus.";
+        }
         if (a === "set") {
           if (!V("sw") || !V("ss") || V("sw") >= V("ss")) {
             note = "Jam tidur harus setelah jam bangun.";
@@ -2623,9 +3331,8 @@
               name: V("sn") || S.name,
               wake: V("sw"),
               sleep: V("ss"),
-              busy: V("sb"),
-              mandatory: V("smand"),
               religion: V("srel"),
+              prayerOffset: Math.max(-15, Math.min(15, parseInt(V("spoff"), 10) || 0)),
               theme: V("th"),
               notif: notifOn,
             });
@@ -2643,7 +3350,7 @@
 
       document.addEventListener("change", (e) => {
         if (e.target.id === "en" && !isLocked()) {
-          S.energy = e.target.value;
+          S.energy = e.target.value.replace("Energi: ", "");
           plan();
           render();
         }
@@ -2651,6 +3358,28 @@
           S.theme = e.target.value;
           document.documentElement.dataset.theme = S.theme;
           save();
+        }
+        if (e.target.id === "amb") {
+          setAmbient(e.target.value);
+        }
+        if (e.target.id === "imp-file" && e.target.files?.[0]) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || ""));
+              if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.goals)) {
+                throw "Format tidak valid.";
+              }
+              S = Object.assign(defaultState(S.name), parsed);
+              save();
+              note = "Data backup dari file berhasil dipulihkan!";
+              render();
+            } catch (err) {
+              note = "File backup tidak valid.";
+              render();
+            }
+          };
+          reader.readAsText(e.target.files[0]);
         }
         if (e.target.id === "gm") {
           S.geminiModel = e.target.value;

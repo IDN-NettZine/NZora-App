@@ -7,6 +7,7 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 use tauri::{AppHandle, Manager};
+use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_opener::OpenerExt;
 
 // Kunci disimpan di folder data aplikasi pada perangkat ini, tidak ikut di build.
@@ -485,6 +486,38 @@ async fn fetch_prayer_times(lat: f64, lon: f64) -> Result<Value, String> {
 }
 
 #[tauri::command]
+fn send_native_notif(app: AppHandle, title: String, body: String) -> Result<(), String> {
+    app.notification()
+        .builder()
+        .title(title)
+        .body(body)
+        .show()
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn set_mini_mode(app: AppHandle, enable: bool) -> Result<(), String> {
+    #[cfg(desktop)]
+    {
+        if let Some(win) = app.get_webview_window("main") {
+            win.set_always_on_top(enable).map_err(|e| e.to_string())?;
+            if enable {
+                win.set_size(tauri::LogicalSize::new(380.0, 290.0))
+                    .map_err(|e| e.to_string())?;
+            } else {
+                win.set_size(tauri::LogicalSize::new(1100.0, 780.0))
+                    .map_err(|e| e.to_string())?;
+            }
+        }
+    }
+    #[cfg(not(desktop))]
+    {
+        let _ = (app, enable);
+    }
+    Ok(())
+}
+
+#[tauri::command]
 async fn ask_gemini(app: AppHandle, prompt: String, as_json: bool) -> Result<String, String> {
     let raw = fs::read_to_string(config_path(&app)?)
         .map_err(|_| "Isi API key Gemini di menu Atur.".to_string())?;
@@ -526,6 +559,7 @@ async fn ask_gemini(app: AppHandle, prompt: String, as_json: bool) -> Result<Str
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_notification::init())
         .invoke_handler(tauri::generate_handler![
             save_key,
             set_gemini_model,
@@ -533,6 +567,8 @@ pub fn run() {
             detect_ip_location,
             reverse_geocode,
             fetch_prayer_times,
+            send_native_notif,
+            set_mini_mode,
             ask_gemini,
             save_google_oauth,
             has_google_oauth,
