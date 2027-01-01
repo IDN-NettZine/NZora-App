@@ -2,6 +2,9 @@ name: Build NZora
 
 on: [push, workflow_dispatch]
 
+permissions:
+  contents: read
+
 jobs:
   windows:
     name: Build Windows
@@ -22,10 +25,10 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Generate application icons
+      - name: Generate icons
         run: npx tauri icon icon.png
 
-      - name: Build Windows application
+      - name: Build Windows
         run: npx tauri build
 
       - name: Upload Windows installer
@@ -56,9 +59,6 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          accept-android-sdk-licenses: false
-          packages: tools platform-tools
 
       - name: Accept Android SDK Licenses
         run: |
@@ -74,7 +74,7 @@ jobs:
 
           echo "NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973" >> $GITHUB_ENV
 
-      - name: Setup Rust Android target
+      - name: Setup Rust Android Target
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android
@@ -85,7 +85,7 @@ jobs:
       - name: Initialize Tauri Android
         run: npx tauri android init
 
-      - name: Generate application icons
+      - name: Generate icons
         run: npx tauri icon icon.png
 
       - name: Build Android APK
