@@ -4,10 +4,6 @@
     <meta charset="utf-8" />
     <title>NZora</title>
     <meta
-      name="claude:search"
-      content="NZora adalah perencana hidup pribadi: isi tujuan dan rutinitas, lalu jadwal harian tersusun otomatis. Ada timer, jadwal ulang, coach berbasis aturan, progres, serta mode terang dan gelap."
-    />
-    <meta
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
@@ -32,6 +28,8 @@
         --on: #ffffff;
         --hi: #d97706;
         --hi-soft: rgba(217, 119, 6, 0.14);
+        --dn: #c83e3e;
+        --dn-soft: rgba(200, 62, 62, 0.12);
         --pn-1: #0d2b24;
         --pn-2: #071915;
         --pt: #f3f7f5;
@@ -65,6 +63,8 @@
           --on: #071d17;
           --hi: #f5b95b;
           --hi-soft: rgba(245, 185, 91, 0.16);
+          --dn: #f27474;
+          --dn-soft: rgba(242, 116, 116, 0.16);
           --pn-1: #11352c;
           --pn-2: #091d18;
           --pt: #f0f6f3;
@@ -92,6 +92,8 @@
         --on: #071d17;
         --hi: #f5b95b;
         --hi-soft: rgba(245, 185, 91, 0.16);
+        --dn: #f27474;
+        --dn-soft: rgba(242, 116, 116, 0.16);
         --pn-1: #11352c;
         --pn-2: #091d18;
         --pt: #f0f6f3;
@@ -161,6 +163,9 @@
         box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.28);
         z-index: 20;
       }
+      nav.hidden {
+        display: none;
+      }
       nav button {
         flex: 1;
         position: relative;
@@ -172,6 +177,7 @@
         font-weight: 500;
         padding: 11px 6px;
         white-space: nowrap;
+        box-shadow: none;
         transition:
           color 0.2s ease,
           background 0.2s ease,
@@ -264,8 +270,16 @@
         margin: 0 auto;
         padding: 32px 18px 118px;
       }
+      main.auth-mode {
+        padding: 32px 18px 48px;
+        max-width: 480px;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
       @media (min-width: 900px) {
-        main {
+        main:not(.auth-mode) {
           margin: 0 auto;
           padding: 44px 40px 80px 264px;
           max-width: 1080px;
@@ -274,16 +288,16 @@
 
       h1 {
         font-weight: 600;
-        font-size: clamp(32px, 6.2vw, 52px);
+        font-size: clamp(28px, 5.5vw, 48px);
         letter-spacing: -0.04em;
-        line-height: 1.06;
+        line-height: 1.08;
         margin: 0 0 8px;
       }
       h2 {
         font-weight: 600;
         font-size: 19px;
         letter-spacing: -0.025em;
-        margin: 36px 0 14px;
+        margin: 30px 0 12px;
         color: var(--tx);
       }
       p {
@@ -325,11 +339,17 @@
           border-color 0.2s ease,
           background 0.2s ease;
       }
-      button:active {
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important;
+        box-shadow: none !important;
+      }
+      button:active:not(:disabled) {
         transform: scale(0.96);
       }
       @media (hover: hover) {
-        button:hover {
+        button:hover:not(:disabled) {
           transform: translateY(-1.5px);
           border-color: var(--ac);
           box-shadow: 0 8px 20px -12px var(--ac);
@@ -342,10 +362,26 @@
         box-shadow: 0 8px 20px -10px var(--ac);
       }
       @media (hover: hover) {
-        .p:hover {
+        .p:hover:not(:disabled) {
           filter: brightness(1.06);
           box-shadow: 0 12px 24px -10px var(--ac);
         }
+      }
+      .btn-danger {
+        background: var(--dn-soft);
+        color: var(--dn);
+        border-color: color-mix(in srgb, var(--dn) 30%, transparent);
+      }
+      .btn-google {
+        width: 100%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 11px 18px;
+        background: var(--sf);
+        border: 1px solid var(--ln-strong);
+        font-weight: 600;
       }
       :focus-visible {
         outline: 2px solid var(--hi);
@@ -369,6 +405,10 @@
         outline: none;
         border-color: var(--ac);
         box-shadow: 0 0 0 3px var(--ac-soft);
+      }
+      select:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
       }
       select {
         appearance: none;
@@ -424,11 +464,159 @@
       }
 
       /* =========================================================
+         BADGES, BANNERS, AUTH & TOAST
+         ========================================================= */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: var(--ac-soft);
+        color: var(--ac);
+      }
+      .badge.hi {
+        background: var(--hi-soft);
+        color: var(--hi);
+      }
+      .clock-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: var(--sf);
+        border: 1px solid var(--ln-strong);
+        font-size: 13px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        margin-bottom: 10px;
+      }
+      .clock-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--ac);
+        box-shadow: 0 0 8px var(--ac);
+      }
+      .lock-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 14px 18px;
+        border-radius: 16px;
+        background: var(--hi-soft);
+        border: 1px solid color-mix(in srgb, var(--hi) 35%, transparent);
+        margin: 14px 0;
+        font-size: 14px;
+      }
+      .draft-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 14px 18px;
+        border-radius: 16px;
+        background: var(--ac-soft);
+        border: 1px solid color-mix(in srgb, var(--ac) 30%, transparent);
+        margin: 14px 0;
+        font-size: 14px;
+      }
+      .auth-card {
+        background: var(--sf);
+        border-radius: 26px;
+        padding: 28px 26px;
+        border: 1px solid var(--ln);
+        box-shadow: var(--shadow-lg);
+      }
+      .auth-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        padding: 4px;
+        border-radius: 999px;
+        background: var(--sf-soft);
+        border: 1px solid var(--ln);
+        margin: 18px 0 14px;
+      }
+      .auth-tabs button {
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        padding: 8px 12px;
+        color: var(--mu);
+      }
+      .auth-tabs button.on {
+        background: var(--sf);
+        color: var(--tx);
+        box-shadow: var(--shadow-sm);
+      }
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 18px 0;
+        color: var(--mu);
+        font-size: 13px;
+      }
+      .divider:before,
+      .divider:after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--ln-strong);
+      }
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(6px);
+        display: grid;
+        place-items: center;
+        padding: 18px;
+        z-index: 50;
+      }
+      .modal-card {
+        width: 100%;
+        max-width: 400px;
+        background: var(--sf);
+        border-radius: 22px;
+        padding: 24px;
+        border: 1px solid var(--ln-strong);
+        box-shadow: var(--shadow-lg);
+      }
+      .toast {
+        position: fixed;
+        top: calc(16px + env(safe-area-inset-top, 0px));
+        right: 16px;
+        left: 16px;
+        max-width: 420px;
+        margin: 0 auto;
+        background: var(--pn-1);
+        color: #ffffff;
+        padding: 12px 18px;
+        border-radius: 16px;
+        border: 1px solid rgba(94, 212, 181, 0.35);
+        box-shadow: var(--shadow-lg);
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 14px;
+      }
+
+      /* =========================================================
          HERO & 3D ORB SCENE
          ========================================================= */
       .hero {
         position: relative;
-        min-height: 256px;
+        min-height: 240px;
         display: flex;
         gap: 20px;
         align-items: center;
@@ -446,9 +634,9 @@
       }
       #scene {
         position: relative;
-        width: 280px;
-        height: 280px;
-        margin-right: -18px;
+        width: 260px;
+        height: 260px;
+        margin-right: -12px;
         flex: none;
         display: grid;
         place-items: center;
@@ -469,8 +657,8 @@
       #scene > b {
         position: absolute;
         bottom: 6px;
-        font-size: 24px;
-        font-weight: 500;
+        font-size: 22px;
+        font-weight: 600;
         letter-spacing: -0.03em;
         font-variant-numeric: tabular-nums;
         background: var(--glass);
@@ -529,7 +717,7 @@
         }
         #scene {
           width: 100%;
-          height: 224px;
+          height: 210px;
           margin: 0;
         }
       }
@@ -575,7 +763,7 @@
         margin-bottom: 6px;
       }
       .focus h1 {
-        font-size: clamp(28px, 5vw, 40px);
+        font-size: clamp(26px, 4.6vw, 38px);
         letter-spacing: -0.03em;
         color: #ffffff;
         margin: 4px 0 8px;
@@ -593,14 +781,22 @@
         padding: 11px 24px;
         box-shadow: 0 10px 24px -10px rgba(245, 185, 91, 0.65);
       }
-      @media (hover: hover) {
-        .focus button:hover {
-          background: #ffc86e;
-          box-shadow: 0 14px 28px -10px rgba(245, 185, 91, 0.8);
-        }
+
+      .reward-card {
+        background:
+          radial-gradient(
+            120% 100% at 90% 0%,
+            rgba(245, 185, 91, 0.24),
+            transparent 60%
+          ),
+          linear-gradient(135deg, var(--pn-1), var(--pn-2));
+        color: var(--pt);
+        border: 1px solid rgba(245, 185, 91, 0.35);
+      }
+      .reward-card p {
+        color: rgba(240, 246, 243, 0.92);
       }
 
-      /* Goals Bento Grid on Desktop */
       @media (min-width: 900px) {
         .goals {
           display: grid;
@@ -616,7 +812,7 @@
       }
 
       /* =========================================================
-         TIMELINE LAYOUT
+         TIMELINE & CHAT
          ========================================================= */
       .it {
         display: grid;
@@ -651,10 +847,6 @@
         border-radius: 50%;
         border: 2px solid var(--ln-strong);
         background: var(--bg);
-        transition:
-          background 0.25s ease,
-          border-color 0.25s ease,
-          box-shadow 0.25s ease;
       }
       .it.todo > div:before {
         border-color: var(--ac);
@@ -689,6 +881,32 @@
         color: var(--mu);
       }
 
+      .chat-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin: 16px 0;
+      }
+      .chat-user {
+        align-self: flex-end;
+        max-width: 85%;
+        background: var(--ac);
+        color: var(--on);
+        padding: 11px 16px;
+        border-radius: 18px 18px 4px 18px;
+        font-size: 14.5px;
+      }
+      .chat-ai {
+        align-self: flex-start;
+        max-width: 90%;
+        background: var(--sf);
+        border: 1px solid var(--ln-strong);
+        padding: 12px 16px;
+        border-radius: 18px 18px 18px 4px;
+        font-size: 14.5px;
+        box-shadow: var(--shadow-sm);
+      }
+
       /* =========================================================
          PROGRESS BARS & 7-DAY BAR CHART
          ========================================================= */
@@ -709,7 +927,6 @@
           color-mix(in srgb, var(--ac) 72%, var(--hi))
         );
       }
-
       .chart {
         display: flex;
         gap: 10px;
@@ -768,16 +985,6 @@
           transform: translateX(var(--dx, 0)) translateY(12px) scale(0.985);
         }
       }
-      main.in .bar i,
-      main.in .chart i {
-        animation: grow 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-        transform-origin: left bottom;
-      }
-      @keyframes grow {
-        from {
-          transform: scale(0, 0);
-        }
-      }
       .think:before {
         content: "";
         position: fixed;
@@ -809,66 +1016,200 @@
   <body>
     <nav></nav>
     <main></main>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <div id="modal-root"></div>
+    <div id="toast-root"></div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
     <script>
-      const $ = (s) => document.querySelector(s),
-        K = "nzora1";
+      const $ = (s) => document.querySelector(s);
+      const AUTH_KEY = "nzora_auth_v1";
+      const LEGACY_KEY = "nzora1";
+      const DEFAULT_MODEL = "gemini-2.5-flash";
+
       const esc = (s) =>
-        String(s).replace(
+        String(s ?? "").replace(
           /[&<>"]/g,
           (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
         );
+
       const mn = (t) => {
-          const [h, m] = t.split(":");
-          return +h * 60 + +m;
-        },
-        hm = (m) =>
-          String((m / 60) | 0).padStart(2, "0") +
-          ":" +
-          String(m % 60).padStart(2, "0");
+        const [h, m] = String(t || "00:00").split(":");
+        return (+h || 0) * 60 + (+m || 0);
+      };
+
+      const hm = (m) =>
+        String(Math.floor(m / 60)).padStart(2, "0") +
+        ":" +
+        String(m % 60).padStart(2, "0");
+
       const day = (d = new Date()) =>
         d.getFullYear() +
         "-" +
         String(d.getMonth() + 1).padStart(2, "0") +
         "-" +
         String(d.getDate()).padStart(2, "0");
+
       const now = () => {
         const d = new Date();
         return d.getHours() * 60 + d.getMinutes();
       };
-      let S = {
-        name: "",
+
+      const clockStr = (d = new Date()) =>
+        String(d.getHours()).padStart(2, "0") +
+        ":" +
+        String(d.getMinutes()).padStart(2, "0") +
+        ":" +
+        String(d.getSeconds()).padStart(2, "0");
+
+      const ago = (n) => {
+        const d = new Date();
+        d.setDate(d.getDate() - n);
+        return day(d);
+      };
+
+      function hashPw(pw) {
+        let h = 2166136261;
+        for (let i = 0; i < pw.length; i++) {
+          h ^= pw.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(16);
+      }
+
+      /* =========================================================
+         AUTH & USER DATA PERSISTENCE
+         ========================================================= */
+      let AUTH = { accounts: [], currentEmail: null };
+      try {
+        Object.assign(AUTH, JSON.parse(localStorage.getItem(AUTH_KEY) || "{}"));
+      } catch (e) {}
+
+      const saveAuth = () => {
+        try {
+          localStorage.setItem(AUTH_KEY, JSON.stringify(AUTH));
+        } catch (e) {}
+      };
+
+      const defaultState = (name = "") => ({
+        name,
         wake: "05:00",
         sleep: "22:00",
-        busy: "Kuliah 08:00-12:00\nMakan siang 12:00-13:00\nMakan malam 18:30-19:30",
+        busy: "Kuliah/Kerja 08:00-12:00\nMakan siang 12:00-13:00\nMakan malam 18:30-19:30",
+        mandatory: "Sholat / Refleksi (15)\nOlahraga ringan (20)",
         energy: "sedang",
         goals: [],
         date: "",
+        lockedDate: "",
         items: [],
         log: [],
         days: {},
         chat: [],
+        curhatNote: "",
         theme: "",
-      };
-      try {
-        Object.assign(S, JSON.parse(localStorage.getItem(K) || "{}"));
-      } catch (e) {}
-      let tab = "today",
-        note = "",
-        edit = null;
-      const save = () => {
+        notif: true,
+        bestStreak: 0,
+        aiReward: "",
+        aiRewardStreak: 0,
+        geminiConfigured: false,
+        geminiModel: DEFAULT_MODEL,
+        ai: null,
+      });
+
+      let S = defaultState();
+      const userDataKey = (email) => "nzora_data_" + String(email).toLowerCase();
+
+      function loadUserState(email, fallbackName = "") {
+        S = defaultState(fallbackName);
         try {
-          localStorage.setItem(K, JSON.stringify(S));
+          const raw = localStorage.getItem(userDataKey(email));
+          if (raw) {
+            Object.assign(S, JSON.parse(raw));
+          } else {
+            const legacy = localStorage.getItem(LEGACY_KEY);
+            if (legacy) {
+              Object.assign(S, JSON.parse(legacy));
+              if (!S.name && fallbackName) S.name = fallbackName;
+            }
+          }
+        } catch (e) {}
+        if (!S.name && fallbackName) S.name = fallbackName;
+        if (!S.geminiModel) S.geminiModel = DEFAULT_MODEL;
+      }
+
+      const save = () => {
+        if (!AUTH.currentEmail) return;
+        try {
+          localStorage.setItem(userDataKey(AUTH.currentEmail), JSON.stringify(S));
         } catch (e) {
           note = "Data tidak bisa disimpan di perangkat ini.";
         }
       };
+
+      if (AUTH.currentEmail) {
+        const acc = AUTH.accounts.find((a) => a.email === AUTH.currentEmail);
+        if (acc) loadUserState(acc.email, acc.name);
+        else AUTH.currentEmail = null;
+      }
+
+      /* =========================================================
+         UI STATE & HELPERS
+         ========================================================= */
+      let tab = "today",
+        note = "",
+        edit = null,
+        authMode = "login",
+        authErr = "",
+        showGoogleModal = false,
+        googleBusy = false,
+        toastMsg = "",
+        toastTimer = null,
+        notifiedToday = new Set(),
+        lastMinuteChecked = -1;
+
+      function showToast(msg) {
+        toastMsg = msg;
+        const root = $("#toast-root");
+        if (root) {
+          root.innerHTML = `<div class="toast"><span>${esc(msg)}</span><button data-a="closetoast" style="padding:4px 10px;font-size:12px;background:rgba(255,255,255,0.15);color:#fff;border:0">Tutup</button></div>`;
+        }
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastMsg = "";
+          const r = $("#toast-root");
+          if (r) r.innerHTML = "";
+        }, 6500);
+      }
+
+      function sendSystemNotif(title, body) {
+        showToast(`${title}: ${body}`);
+        if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+          try {
+            new Notification(title, { body });
+          } catch (e) {}
+        }
+      }
+
+      const isLocked = () => S.lockedDate === day();
+
       const busy = () =>
-        S.busy
+        String(S.busy || "")
           .split("\n")
           .map((l) => l.match(/^(.*?)\s*(\d\d?:\d\d)\s*-\s*(\d\d?:\d\d)/))
           .filter(Boolean)
           .map((m) => ({ n: m[1] || "Sibuk", s: mn(m[2]), e: mn(m[3]) }));
+
+      function parseMandatory() {
+        return String(S.mandatory || "")
+          .split("\n")
+          .map((l) => l.trim())
+          .filter(Boolean)
+          .map((l, idx) => {
+            const m = l.match(/^(.*?)\s*\((\d+)\s*(?:m|mnt|menit)?\)$/i);
+            const name = m ? m[1].trim() : l;
+            const dur = m ? Math.min(90, Math.max(10, +m[2])) : 20;
+            return { id: "req_" + idx, n: name, d: dur };
+          });
+      }
+
       function find(d, from, skip) {
         let t = Math.ceil(Math.max(from, mn(S.wake)) / 5) * 5;
         const b = [
@@ -880,15 +1221,12 @@
         for (const x of b) if (t < x.e && t + d > x.s) t = x.e;
         return t + d <= mn(S.sleep) ? t : null;
       }
+
       const mins = (id, since = "") =>
         S.log
           .filter((l) => l.g === id && l.date >= since)
           .reduce((a, l) => a + l.min, 0);
-      const ago = (n) => {
-        const d = new Date();
-        d.setDate(d.getDate() - n);
-        return day(d);
-      };
+
       function score(g) {
         const left = g.deadline
           ? (new Date(g.deadline) - new Date()) / 864e5
@@ -899,7 +1237,9 @@
           Math.min(3, mins(g.id, ago(6)) / 120)
         );
       }
+
       const idea = (g) => (S.ai && S.ai.date === day() ? S.ai.by[g.id] : null);
+
       const item = (g, s, d) => {
         const x = idea(g);
         return {
@@ -910,20 +1250,30 @@
           d,
           st: "todo",
           pr: g.pr,
+          req: false,
           why: x
             ? x.desc + " " + x.why
             : `Prioritas ${["", "rendah", "sedang", "tinggi"][g.pr]} menuju: ${g.target || g.n}`,
         };
       };
+
+      /* =========================================================
+         GEMINI AI INTEGRATION (TAURI & WEB FALLBACK)
+         ========================================================= */
       const T = window.__TAURI__;
-      const WEB = !T && location.protocol === "file:";
-      async function call(prompt, asJson) {
-        if (T) return T.core.invoke("ask_gemini", { prompt, asJson });
+
+      async function callGemini(prompt, asJson) {
+        if (T) {
+          return T.core.invoke("ask_gemini", { prompt, asJson });
+        }
         const c = JSON.parse(localStorage.getItem("nzora_gemini") || "null");
-        if (!c) throw "Isi API key Gemini di menu Atur.";
+        if (!c || !c.key) {
+          throw "API key Gemini belum diisi. Buka menu Atur untuk mengisi API key.";
+        }
+        const model = c.model || S.geminiModel || DEFAULT_MODEL;
         const r = await fetch(
           "https://generativelanguage.googleapis.com/v1beta/models/" +
-            encodeURIComponent(c.model) +
+            encodeURIComponent(model) +
             ":generateContent",
           {
             method: "POST",
@@ -940,38 +1290,44 @@
           },
         );
         const d = await r.json();
-        if (!r.ok)
+        if (!r.ok) {
           throw (d.error && d.error.message) || "Gemini menolak permintaan.";
-        return d.candidates[0].content.parts
+        }
+        const txt = (d.candidates?.[0]?.content?.parts || [])
           .filter((x) => !x.thought)
           .map((x) => x.text || "")
           .join("");
+        if (!txt) throw "Gemini tidak mengirim jawaban.";
+        return txt;
       }
-      const saveKey = async (key, model) =>
-        T
-          ? T.core.invoke("save_key", { key, model })
-          : localStorage.setItem(
-              "nzora_gemini",
-              JSON.stringify({ key, model }),
-            );
-      const gem = async (p) => ({ text: await call(p, false) });
-      gem.json = async (p) => JSON.parse(await call(p, true));
-      const ai =
-        T || WEB
-          ? Promise.resolve(gem)
-          : window.claude && window.claude.use
-            ? window.claude.use("sample")
-            : Promise.resolve(null);
+
+      const saveKey = async (key, model) => {
+        if (T) {
+          await T.core.invoke("save_key", { key, model });
+        } else {
+          localStorage.setItem("nzora_gemini", JSON.stringify({ key, model }));
+        }
+        S.geminiConfigured = true;
+        S.geminiModel = model;
+        save();
+      };
+
       let wait = false;
       const show = () => {
         save();
-        if (tab === "today" || tab === "coach") render();
+        if (AUTH.currentEmail && (tab === "today" || tab === "coach" || tab === "progress")) {
+          render();
+        }
       };
+
       const ctx = () =>
         JSON.stringify({
+          nama: S.name,
           hari: new Date().toLocaleDateString("id-ID", { weekday: "long" }),
           tanggal: day(),
+          jamSekarang: hm(now()),
           energi: S.energy,
+          halWajib: parseMandatory().map((m) => `${m.n} (${m.d} menit)`),
           tujuan: S.goals.map((g) => ({
             g: g.id,
             nama: g.n,
@@ -984,92 +1340,141 @@
           })),
           riwayat: S.log.slice(-15).map((l) => [l.date, l.n, l.min]),
           jadwal: S.items.map((i) => [hm(i.s), i.n, i.d, i.st]),
+          curhatTerbaru: S.chat.slice(0, 6).map((c) => ({ user: c.q, coach: c.a })),
+          catatanPribadi: S.curhatNote || "",
         });
+
       async function aiPlan() {
-        const s = await ai;
-        if (!s) {
-          note =
-            "AI tidak tersedia di tampilan ini, jadi dipakai jadwal dasar.";
+        if (isLocked()) {
+          note = "Program hari ini sudah dikunci dan tidak bisa diubah sampai besok.";
           return show();
         }
         if (wait || !S.goals.length) return;
         wait = true;
-        note = "AI sedang merancang aktivitas hari ini...";
+        note = "Gemini sedang merancang rekomendasi program hari ini berdasarkan tujuan & curhatmu...";
         show();
         try {
-          const r = await s.json(
-            'Kamu personal coach. Untuk setiap tujuan, rancang SATU aktivitas hari ini yang konkret dan bisa langsung dikerjakan (bukan mengulang nama tujuan), bertahap dari riwayat, bervariasi, sesuai energi dan maksMenit. Bahasa Indonesia. Balas hanya array JSON: [{"g":"id tujuan","n":"nama aktivitas singkat","desc":"langkah dalam 1 kalimat","why":"alasan dalam 1 kalimat","d":menit}]. Data: ' +
+          const raw = await callGemini(
+            'Kamu adalah personal coach & teman curhat NZora. Untuk setiap tujuan user, rancang SATU aktivitas hari ini yang konkret, realistis, sesuai energi, riwayat, halWajib, dan curhatTerbaru user (jangan sekadar mengulang nama tujuan). Bahasa Indonesia. Balas HANYA array JSON valid: [{"g":"id tujuan","n":"nama aktivitas singkat","desc":"langkah 1 kalimat","why":"alasan hangat 1 kalimat","d":menit}]. Data: ' +
               ctx(),
-            { cache: false },
+            true,
           );
+          const r = JSON.parse(raw);
           const by = {};
           for (const x of r) {
-            if (S.goals.some((g) => g.id === x.g) && x.n)
+            if (S.goals.some((g) => g.id === x.g) && x.n) {
               by[x.g] = {
                 n: String(x.n),
                 desc: String(x.desc || ""),
                 why: String(x.why || ""),
                 d: +x.d || 0,
               };
+            }
           }
-          if (!Object.keys(by).length) throw 0;
+          if (!Object.keys(by).length) throw "Format respons AI kosong.";
           S.ai = { date: day(), by };
           plan();
-          note = "Aktivitas hari ini dirancang AI. " + note;
+          note = "Program direkomendasikan oleh Gemini! Cek dulu, lalu klik 'Oke, Kunci Program Hari Ini' jika sudah siap.";
         } catch (e) {
           note =
-            "AI belum berhasil: " +
-            (typeof e === "string" ? e : "respons tidak terbaca") +
-            ' Tekan "Susun ulang" untuk mencoba lagi.';
+            "Gemini belum terhubung / gagal: " +
+            (typeof e === "string" ? e : e?.message || "respons tidak terbaca") +
+            ". Kamu tetap bisa memakai jadwal dasar atau atur API Key di menu Atur.";
         }
         wait = false;
         show();
       }
+
       async function aiAsk(c) {
-        const s = await ai;
-        if (!s) return;
-        const base = c.a;
-        c.a = "Sedang berpikir...";
+        c.a = "Gemini sedang mengetik...";
         show();
         try {
-          c.a = (
-            await s(
-              "Kamu coach NZora: suportif, tidak menghakimi, realistis. Jawab maksimal 4 kalimat dalam Bahasa Indonesia, tanpa markdown. Kamu tidak bisa mengubah jadwal. Data: " +
-                ctx() +
-                " Pertanyaan: " +
-                c.q,
-              { cache: false },
-            )
-          ).text;
+          c.a = await callGemini(
+            "Kamu adalah Coach NZora: teman curhat yang hangat, empatik, suportif, tidak menghakimi, dan memotivasi. Gunakan bahasa Indonesia yang akrab dan menyentuh (maksimal 5 kalimat, tanpa markdown). Ingat konteks curhat sebelumnya dan kondisi user. Data user: " +
+              ctx() +
+              " Pesan/curhat user sekarang: " +
+              c.q,
+            false,
+          );
         } catch (e) {
-          c.a = base;
+          const errStr = typeof e === "string" ? e : e?.message || "Gagal terhubung ke Gemini.";
+          c.a = `${fallbackCoach(c.q)} (Catatan: Gemini belum aktif — ${errStr})`;
         }
         show();
       }
+
+      async function aiStreakReward(streak) {
+        if (wait) return;
+        wait = true;
+        show();
+        try {
+          const txt = await callGemini(
+            `Berikan satu pesan reward yang sangat menyentuh hati, hangat, dan memotivasi dalam Bahasa Indonesia (maksimal 3 kalimat, tanpa markdown) untuk ${S.name || "pengguna"} yang berhasil menjaga streak konsisten selama ${streak} hari berturut-turut tanpa putus.`,
+            false,
+          );
+          S.aiReward = txt;
+          S.aiRewardStreak = streak;
+        } catch (e) {
+          note = typeof e === "string" ? e : "Gagal mengambil pesan reward dari Gemini.";
+        }
+        wait = false;
+        show();
+      }
+
+      /* =========================================================
+         PLANNING, LOCKING & STREAK
+         ========================================================= */
       function plan() {
+        if (isLocked()) return;
         S.items = S.items.filter((i) => i.st === "done" || i.st === "run");
-        const f = { rendah: 0.5, sedang: 0.7, tinggi: 0.8 }[S.energy];
+        const f = { rendah: 0.5, sedang: 0.7, tinggi: 0.8 }[S.energy] || 0.7;
         let t = mn(S.wake),
           free = 0;
-        for (; t < mn(S.sleep); t += 5)
+        for (; t < mn(S.sleep); t += 5) {
           if (!busy().some((b) => t >= b.s && t < b.e)) free += 5;
+        }
         let cap = free * f - S.items.reduce((a, i) => a + i.d, 0),
           left = [];
+
+        // 1. Schedule mandatory habits first ("Hal wajib yang harus ada di setiap program")
+        for (const req of parseMandatory()) {
+          if (S.items.some((i) => i.req && i.n === req.n)) continue;
+          const s = find(req.d, now());
+          if (s === null) {
+            left.push(req.n + " (Wajib)");
+            continue;
+          }
+          S.items.push({
+            id: "req_" + Math.random().toString(36).slice(2),
+            g: req.id,
+            n: req.n,
+            s,
+            d: req.d,
+            st: "todo",
+            pr: 3,
+            req: true,
+            why: "Hal wajib harian yang selalu ada di setiap program.",
+          });
+          cap -= req.d;
+        }
+
+        // 2. Schedule goals
         for (const g of [...S.goals].sort((a, b) => score(b) - score(a))) {
           if (
             (g.hours && mins(g.id) >= g.hours * 60) ||
             S.items.some((i) => i.g === g.id)
-          )
+          ) {
             continue;
+          }
           const d = Math.max(
-              15,
-              Math.round(
-                (Math.min((idea(g) && idea(g).d) || g.dur, g.dur, 90) *
-                  (S.energy === "rendah" ? 0.6 : 1)) /
-                  5,
-              ) * 5,
-            ),
-            s = find(d, now());
+            15,
+            Math.round(
+              (Math.min((idea(g) && idea(g).d) || g.dur, g.dur, 90) *
+                (S.energy === "rendah" ? 0.6 : 1)) /
+                5,
+            ) * 5,
+          );
+          const s = find(d, now());
           if (s === null || d > cap) {
             left.push(g.n);
             continue;
@@ -1077,13 +1482,19 @@
           S.items.push(item(g, s, d));
           cap -= d;
         }
+
         note = left.length
           ? "Tidak dijadwalkan hari ini agar tidak terlalu padat: " +
             left.join(", ") +
             "."
           : "";
       }
+
       function move(i) {
+        if (isLocked()) {
+          note = "Program hari ini sudah dikunci, jadwal tidak dapat diubah lagi.";
+          return;
+        }
         const from = Math.max(now(), i.s + 15);
         let d = i.d,
           s = find(d, from, i);
@@ -1093,36 +1504,70 @@
         }
         if (s === null) {
           i.st = "skip";
-          note =
-            i.n +
-            " dilepas hari ini karena tidak ada slot. Tidak ditumpuk ke besok.";
+          note = i.n + " dilepas hari ini karena tidak ada slot.";
         } else {
-          note = `${i.n} dipindah ke ${hm(s)}${d < i.d ? ` dan dipersingkat jadi ${d} menit` : ""}.`;
+          note = `${i.n} dipindah ke ${hm(s)}${d < i.d ? ` (${d} menit)` : ""}.`;
           i.s = s;
           i.d = d;
           i.st = "todo";
           delete i.t;
         }
       }
+
       function roll() {
-        if (S.date !== day()) {
-          S.date = day();
+        const today = day();
+        if (S.date !== today) {
+          S.date = today;
+          S.lockedDate = "";
           S.items = [];
           S.energy = "sedang";
+          S.ai = null;
+          notifiedToday.clear();
           plan();
           save();
         }
       }
+
       function stats() {
         const a = S.items.filter((i) => i.st !== "skip"),
           done = a.filter((i) => i.st === "done").length;
-        S.days[S.date] = { done, total: S.items.length };
+        if (S.date) {
+          S.days[S.date] = { done, total: a.length };
+        }
         return {
           done,
           total: a.length,
           pc: a.length ? Math.round((done / a.length) * 100) : 0,
         };
       }
+
+      function calcStreak() {
+        let streak = 0;
+        const todayStr = day();
+        const startOffset = (S.days[todayStr]?.done || 0) > 0 ? 0 : 1;
+        for (let i = startOffset; i < 365; i++) {
+          const dStr = ago(i);
+          if ((S.days[dStr]?.done || 0) > 0) {
+            streak++;
+          } else {
+            break;
+          }
+        }
+        if (streak > (S.bestStreak || 0)) S.bestStreak = streak;
+        return streak;
+      }
+
+      function streakRewardMessage(streak) {
+        if (S.aiReward && S.aiRewardStreak === streak) return S.aiReward;
+        if (streak >= 30)
+          return `30+ hari tanpa putus! ${S.name || "Kamu"} baru saja membuktikan bahwa disiplin kecil yang dijaga setiap hari sanggup mengubah hidup. Banggalah pada dirimu sendiri hari ini.`;
+        if (streak >= 14)
+          return `${streak} hari berturut-turut! Banyak orang berhenti saat lelah, tapi kamu tetap memilih melangkah meski pelan. Konsistensimu ini adalah bentuk cinta terbaik untuk masa depanmu.`;
+        if (streak >= 7)
+          return `Satu minggu penuh (${streak} hari) tanpa putus! Kamu tidak hanya punya rencana, kamu menepati janjimu pada dirimu sendiri. Terus jaga nyala kecil ini.`;
+        return `${streak} hari streak tanpa putus! Langkah awal selalu yang paling berat, dan kamu sudah melewatinya. Terima kasih sudah tidak menyerah pada harimu sendiri, ${S.name || "teman"}.`;
+      }
+
       function gap() {
         const t = now(),
           next =
@@ -1140,9 +1585,72 @@
           );
         return occ ? 0 : next - t;
       }
+
+      function fallbackCoach(q) {
+        const l = q.toLowerCase(),
+          n = S.items
+            .filter((i) => i.st === "todo")
+            .sort((a, b) => b.pr - a.pr)[0];
+        if (/malas|capek|lelah|berat|sedih/.test(l))
+          return n
+            ? `Pelan-pelan saja, wajar kalau hari ini terasa berat. Coba 5–10 menit pertama dari "${n.n}", setelah itu kamu boleh istirahat tanpa rasa bersalah.`
+            : "Wajar merasa lelah. Hari ini tidak ada tugas mendesak — istirahatlah dengan tenang.";
+        if (/tertinggal|kemarin|telat/.test(l))
+          return "Yang sudah lewat tidak perlu dikejar sekaligus. Fokus saja pada satu langkah kecil yang bisa kamu lakukan sekarang.";
+        if (/progr?es|minggu/.test(l)) return review();
+        if (/kosong|waktu/.test(l))
+          return n
+            ? `Kamu bisa mengerjakan "${n.n}" (${n.d} menit), lalu beri dirimu jeda napas 10 menit.`
+            : "Nikmati waktu kosongmu untuk bernapas sejenak.";
+        return `Aku di sini mendengarkanmu, ${S.name || "teman"}. Ceritakan apa yang kamu rasakan hari ini — kita jalani satu per satu.`;
+      }
+
+      function review() {
+        const since = ago(6),
+          ds = Object.entries(S.days)
+            .filter(([k]) => k >= since)
+            .map((e) => e[1]),
+          t = ds.reduce((a, x) => a + x.total, 0),
+          n = ds.reduce((a, x) => a + x.done, 0);
+        if (!n)
+          return "Belum cukup data minggu ini. Selesaikan satu aktivitas untuk mulai membangun streak.";
+        const r = [...S.goals].sort(
+          (a, b) => mins(a.id, since) - mins(b.id, since),
+        );
+        return `Minggu ini ${n} dari ${t} aktivitas selesai (${t ? Math.round((n / t) * 100) : 0}%) pada ${ds.filter((x) => x.done).length} hari aktif.${r.length > 1 ? ` Paling berkembang: ${r[r.length - 1].n}. Perlu perhatian: ${r[0].n}.` : ""}`;
+      }
+
+      /* =========================================================
+         VIEWS
+         ========================================================= */
+      function renderAuth() {
+        return `<div class="auth-card">
+          <div class="badge">NZora Planner</div>
+          <h1 style="margin-top:10px;font-size:32px">${authMode === "login" ? "Selamat datang kembali" : "Buat akun baru"}</h1>
+          <p class="mu">${authMode === "login" ? "Masuk untuk melanjutkan program harian dan progresmu." : "Daftar untuk mulai menyusun program harian dengan NZora."}</p>
+          <div class="auth-tabs">
+            <button class="${authMode === "login" ? "on" : ""}" data-a="authmode:login">Masuk</button>
+            <button class="${authMode === "register" ? "on" : ""}" data-a="authmode:register">Daftar</button>
+          </div>
+          ${authMode === "register" ? `<label>Nama panggilan<input id="au-name" placeholder="Contoh: Raka"></label>` : ""}
+          <label>Email atau Username<input id="au-email" type="text" placeholder="contoh@email.com"></label>
+          <label>Password<input id="au-pw" type="password" placeholder="Minimal 4 karakter"></label>
+          ${authErr ? `<p style="color:var(--dn);font-size:13.5px;font-weight:600;margin:8px 0">${esc(authErr)}</p>` : ""}
+          <button class="p" style="width:100%;margin-top:8px" data-a="authsubmit">${authMode === "login" ? "Masuk" : "Daftar & Masuk"}</button>
+          <div class="divider">atau</div>
+          <button class="btn-google" data-a="opengoogle" ${googleBusy ? "disabled" : ""}>
+            <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+            ${googleBusy ? "Menunggu login Google di browser..." : "Masuk dengan Google"}
+          </button>
+          <p class="mu" style="font-size:12px;margin-top:14px;text-align:center">Data tersimpan aman secara lokal di perangkatmu.</p>
+        </div>`;
+      }
+
       const views = {
         today() {
           const x = stats(),
+            streak = calcStreak(),
+            locked = isLocked(),
             h = new Date().getHours(),
             run = S.items.find((i) => i.st === "run"),
             next = S.items
@@ -1155,15 +1663,62 @@
             ...busy().map((b) => ({ ...b, d: b.e - b.s, fix: 1 })),
           ].sort((a, b) => a.s - b.s);
           const rec = S.goals
-            .filter(() => free >= 15)
+            .filter(() => free >= 15 && !locked)
             .sort((a, b) => score(b) - score(a))
             .slice(0, S.energy === "rendah" ? 1 : 3);
-          return `<div class="hero"><div><h1>Selamat ${h < 11 ? "pagi" : h < 15 ? "siang" : h < 18 ? "sore" : "malam"}${S.name ? ", " + esc(S.name) : ""}</h1><p class="mu">${new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p><p>${x.done} dari ${x.total} aktivitas selesai. ${x.pc === 100 ? "Target hari ini tuntas, saatnya istirahat." : x.done ? "Ritmenya sudah terbentuk." : "Mulai dari satu aktivitas kecil."}</p></div><div id="scene" data-pc="${x.pc}"><div class="orb"><i></i><i></i></div><b>${x.pc}%</b></div></div>
-${!S.goals.length ? `<div class="box"><h2>Belum ada tujuan</h2><p>Tambahkan tujuan dan NZora menyusun harimu.</p><div class="row"><button class="p" data-a="tab:goals">Tambah tujuan</button><button data-a="demo">Isi contoh</button></div></div>` : f ? `<div class="box focus"><small>${run ? "Sedang berlangsung" : "Berikutnya pukul " + hm(f.s)}</small><h1>${esc(f.n)}</h1><p>${run ? `<b id="tm"></b> dari ${f.d} menit` : f.d + " menit"}</p><button class="p" data-a="${run ? "done" : "start"}:${f.id}">${run ? "Selesai" : "Mulai"}</button></div>` : ""}
-<div class="row">Energi<select id="en" style="width:auto">${["rendah", "sedang", "tinggi"].map((e) => `<option ${e === S.energy ? "selected" : ""}>${e}</option>`).join("")}</select><button data-a="plan">Susun ulang</button></div><p role="status" class="mu">${esc(note)}</p>
-${free >= 15 && S.goals.length ? `<h2>Ada waktu kosong ${free} menit</h2><div class="row">${rec.map((g) => `<button data-a="add:${g.id}">${esc(idea(g) ? idea(g).n : g.n)}, ${Math.min(free, g.dur, 45)} mnt</button>`).join("")}<button data-a="rest">Istirahat dulu</button></div>` : ""}
-<h2>Jadwal hari ini</h2>${all.map((i) => (i.fix ? `<div class="it"><small>${hm(i.s)}</small><div class="mu">${esc(i.n)}, ${i.d} menit</div></div>` : `<div class="it ${i.st}"><small>${hm(i.s)}</small><div><b>${esc(i.n)}</b><br><small>${i.d} menit. ${esc(i.why)}</small>${i.st === "todo" || i.st === "run" ? `<div class="row"><button data-a="${i.st === "run" ? "done" : "start"}:${i.id}">${i.st === "run" ? "Selesai" : "Mulai"}</button><button data-a="move:${i.id}">Jadwalkan ulang</button></div>` : i.st === "skip" ? "<br><small>Dilepas</small>" : ""}</div></div>`)).join("") || '<p class="mu">Belum ada jadwal.</p>'}`;
+
+          return `<div class="hero">
+            <div>
+              <div class="clock-pill"><span class="clock-dot"></span><span id="rt-clock">${clockStr()}</span></div>
+              <h1>Selamat ${h < 11 ? "pagi" : h < 15 ? "siang" : h < 18 ? "sore" : "malam"}${S.name ? ", " + esc(S.name) : ""}</h1>
+              <p class="mu">${new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
+              <p>${x.done} dari ${x.total} aktivitas selesai.${streak >= 3 ? ` <span class="badge hi">🔥 Streak ${streak} hari</span>` : streak > 0 ? ` <span class="badge">Streak ${streak} hari</span>` : ""}</p>
+            </div>
+            <div id="scene" data-pc="${x.pc}"><div class="orb"><i></i><i></i></div><b>${x.pc}%</b></div>
+          </div>
+
+          ${
+            locked
+              ? `<div class="lock-banner"><span>🔒 <b>Program hari ini sudah dikunci.</b> Tidak dapat diubah lagi sampai hari baru besok.</span><span class="badge hi">Terkunci</span></div>`
+              : `<div class="draft-banner"><span>📝 <b>Mode Rencana:</b> Susun atau minta rekomendasi Gemini, lalu kunci jika sudah siap.</span><button class="p" data-a="lockprogram">Oke, Kunci Program Hari Ini</button></div>`
+          }
+
+          ${
+            !S.goals.length && !parseMandatory().length
+              ? `<div class="box"><h2>Belum ada tujuan</h2><p>Tambahkan tujuan atau hal wajib di Pengaturan agar NZora bisa menyusun harimu.</p><div class="row"><button class="p" data-a="tab:goals">Tambah tujuan</button><button data-a="demo">Isi contoh</button></div></div>`
+              : f
+                ? `<div class="box focus"><small>${run ? "Sedang berlangsung" : "Berikutnya pukul " + hm(f.s)}</small><h1>${esc(f.n)}</h1><p>${run ? `<b id="tm"></b> dari ${f.d} menit` : f.d + " menit"}</p><button class="p" data-a="${run ? "done" : "start"}:${f.id}">${run ? "Selesai" : "Mulai"}</button></div>`
+                : ""
+          }
+
+          <div class="row">
+            <span>Energi</span>
+            <select id="en" style="width:auto" ${locked ? "disabled" : ""}>${["rendah", "sedang", "tinggi"].map((e) => `<option ${e === S.energy ? "selected" : ""}>${e}</option>`).join("")}</select>
+            <button data-a="plan" ${locked ? "disabled" : ""}>Susun ulang</button>
+            <button data-a="aiplan" ${locked ? "disabled" : ""}>✨ Rekomendasi Gemini</button>
+          </div>
+          <p role="status" class="mu">${esc(note)}</p>
+
+          ${free >= 15 && S.goals.length && !locked ? `<h2>Ada waktu kosong ${free} menit</h2><div class="row">${rec.map((g) => `<button data-a="add:${g.id}">${esc(idea(g) ? idea(g).n : g.n)}, ${Math.min(free, g.dur, 45)} mnt</button>`).join("")}<button data-a="rest">Istirahat dulu</button></div>` : ""}
+
+          <h2>Jadwal hari ini</h2>
+          ${
+            all
+              .map((i) =>
+                i.fix
+                  ? `<div class="it"><small>${hm(i.s)}</small><div class="mu">${esc(i.n)}, ${i.d} menit</div></div>`
+                  : `<div class="it ${i.st}"><small>${hm(i.s)}</small><div><b>${esc(i.n)}</b> ${i.req ? `<span class="badge">Wajib</span>` : ""}<br><small>${i.d} menit. ${esc(i.why)}</small>${
+                      i.st === "todo" || i.st === "run"
+                        ? `<div class="row"><button data-a="${i.st === "run" ? "done" : "start"}:${i.id}">${i.st === "run" ? "Selesai" : "Mulai"}</button>${!locked ? `<button data-a="move:${i.id}">Jadwalkan ulang</button>` : ""}</div>`
+                        : i.st === "skip"
+                          ? "<br><small>Dilepas</small>"
+                          : ""
+                    }</div></div>`,
+              )
+              .join("") || '<p class="mu">Belum ada jadwal.</p>'
+          }`;
         },
+
         goals() {
           const g = S.goals.find((g) => g.id === edit) || {
             n: "",
@@ -1174,20 +1729,57 @@ ${free >= 15 && S.goals.length ? `<h2>Ada waktu kosong ${free} menit</h2><div cl
             hours: 50,
             cat: "Academic",
           };
-          return `<h1>Tujuan</h1><div class="goals">${S.goals
+          return `<h1>Tujuan</h1>
+          ${isLocked() ? `<p class="mu">Program hari ini sudah dikunci; perubahan tujuan akan berlaku untuk jadwal hari baru berikutnya.</p>` : ""}
+          <div class="goals">${S.goals
             .map((g) => {
               const p = g.hours
-                ? Math.min(100, Math.round(mins(g.id) / g.hours / 0.6))
+                ? Math.min(100, Math.round((mins(g.id) / (g.hours * 60)) * 100))
                 : 0;
               return `<div class="box"><b>${esc(g.n)}</b><br><small>${esc(g.cat)}. ${esc(g.target)} ${g.deadline ? "Tenggat " + esc(g.deadline) : ""}</small><div class="bar"><i style="width:${p}%"></i></div><p>${p}% dari ${g.hours} jam, ${p >= 100 ? "tercapai" : "berjalan"}</p><div class="row"><button data-a="edit:${g.id}">Ubah</button><button data-a="del:${g.id}">Hapus</button></div></div>`;
             })
             .join("")}</div>
-<h2>${edit ? "Ubah tujuan" : "Tujuan baru"}</h2><label>Nama atau aktivitas<input id="gn" value="${esc(g.n)}"></label><label>Target dan deskripsi<input id="gt" value="${esc(g.target)}"></label><div class="two"><label>Kategori<select id="gc">${["Academic", "Career & Skills", "Health", "Personal", "Spirituality", "Productivity", "Custom"].map((c) => `<option ${c === g.cat ? "selected" : ""}>${c}</option>`).join("")}</select></label><label>Prioritas<select id="gp">${["Rendah", "Sedang", "Tinggi"].map((p, i) => `<option value="${i + 1}" ${i + 1 === g.pr ? "selected" : ""}>${p}</option>`).join("")}</select></label><label>Menit per sesi<input id="gd" type="number" min="15" max="90" value="${g.dur}"></label><label>Total target (jam)<input id="gh" type="number" min="1" value="${g.hours}"></label></div><label>Tenggat<input id="gl" type="date" value="${g.deadline}"></label><button class="p" data-a="goal">Simpan tujuan</button><p role="status">${esc(note)}</p>`;
+          <h2>${edit ? "Ubah tujuan" : "Tujuan baru"}</h2>
+          <label>Nama atau aktivitas<input id="gn" value="${esc(g.n)}"></label>
+          <label>Target dan deskripsi<input id="gt" value="${esc(g.target)}"></label>
+          <div class="two">
+            <label>Kategori<select id="gc">${["Academic", "Career & Skills", "Health", "Personal", "Spirituality", "Productivity", "Custom"].map((c) => `<option ${c === g.cat ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+            <label>Prioritas<select id="gp">${["Rendah", "Sedang", "Tinggi"].map((p, i) => `<option value="${i + 1}" ${i + 1 === g.pr ? "selected" : ""}>${p}</option>`).join("")}</select></label>
+            <label>Menit per sesi<input id="gd" type="number" min="15" max="90" value="${g.dur}"></label>
+            <label>Total target (jam)<input id="gh" type="number" min="1" value="${g.hours}"></label>
+          </div>
+          <label>Tenggat<input id="gl" type="date" value="${g.deadline}"></label>
+          <button class="p" data-a="goal">Simpan tujuan</button>
+          <p role="status">${esc(note)}</p>`;
         },
+
         coach() {
-          return `<h1>Coach</h1><p class="mu">Jawaban dihitung dari jadwal dan progresmu oleh AI, dengan jawaban dasar bila AI tidak tersedia.</p><div class="row">${["Aku merasa malas", "Aku tertinggal dari jadwal", "Progres minggu ini?", "Aku punya waktu kosong"].map((q) => `<button data-a="ask:${q}">${q}</button>`).join("")}</div>${S.chat.map((c) => `<div class="box"><b>${esc(c.q)}</b><p>${esc(c.a)}</p></div>`).join("")}<label>Pertanyaan<input id="q"></label><button class="p" data-a="send">Kirim</button>`;
+          return `<h1>Coach & Curhat</h1>
+          <p class="mu">Teman curhat & motivasi yang terintegrasi dengan Gemini. Ceritamu di sini diingat Gemini saat merekomendasikan program harian.</p>
+          <div class="row" style="margin:12px 0">${["Aku lagi capek hari ini", "Butuh motivasi biar semangat", "Cerita tentang hariku", "Beri saran program besok"].map((q) => `<button data-a="ask:${esc(q)}">${esc(q)}</button>`).join("")}</div>
+          <div class="chat-list">${
+            S.chat
+              .slice()
+              .reverse()
+              .map(
+                (c) =>
+                  `<div class="chat-user">${esc(c.q)}</div><div class="chat-ai"><b>Coach Gemini</b><br>${esc(c.a)}</div>`,
+              )
+              .join("") ||
+            `<div class="box"><p class="mu">Belum ada obrolan. Mulai curhat di bawah agar Gemini lebih mengenalmu.</p></div>`
+          }</div>
+          <label>Curhat atau tanya Coach<textarea id="q" rows="2" placeholder="Ceritakan apa yang kamu rasakan atau butuhkan hari ini..."></textarea></label>
+          <div class="row"><button class="p" data-a="send">Kirim ke Coach</button>${S.chat.length ? `<button data-a="clearchat">Bersihkan chat</button>` : ""}</div>
+          <div class="box" style="margin-top:24px">
+            <h2>Catatan Pribadi untuk Gemini</h2>
+            <p class="mu" style="font-size:13.5px">Punya cerita atau ringkasan curhat dari Gemini web yang ingin diingat saat menyusun program? Tempelkan di sini.</p>
+            <textarea id="curhat-note" rows="3" placeholder="Contoh: Aku sedang fokus skripsi tapi sering lelah di sore hari...">${esc(S.curhatNote || "")}</textarea>
+            <div class="row" style="margin-top:10px"><button data-a="savenote">Simpan catatan</button></div>
+          </div>`;
         },
+
         progress() {
+          const streak = calcStreak();
           const d = [6, 5, 4, 3, 2, 1, 0].map((n) => ({
               k: ago(n),
               m: S.log
@@ -1195,7 +1787,35 @@ ${free >= 15 && S.goals.length ? `<h2>Ada waktu kosong ${free} menit</h2><div cl
                 .reduce((a, l) => a + l.min, 0),
             })),
             max = Math.max(60, ...d.map((x) => x.m));
-          return `<div class="hero"><div><h1>Progres</h1><p>${review()}</p></div><div id="scene" data-pc="${stats().pc}"><div class="orb"><i></i><i></i></div><b>${stats().pc}%</b></div></div><h2>Menit fokus 7 hari</h2><div class="chart">${d.map((x) => `<div>${x.m}<i style="height:${(x.m / max) * 90}px"></i>${x.k.slice(8)}</div>`).join("")}</div><h2>Waktu per tujuan, 7 hari</h2>${S.goals.map((g) => `<p>${esc(g.n)}: ${mins(g.id, ago(6))} menit</p>`).join("")}<h2>Riwayat</h2>${
+
+          return `<div class="hero">
+            <div><h1>Progres</h1><p>${review()}</p></div>
+            <div id="scene" data-pc="${stats().pc}"><div class="orb"><i></i><i></i></div><b>${stats().pc}%</b></div>
+          </div>
+
+          ${
+            streak >= 3
+              ? `<div class="box reward-card">
+                  <span class="badge hi">🏆 Reward Streak ${streak} Hari Tanpa Putus</span>
+                  <h2 style="color:#fff;margin-top:10px">Pesan Spesial Untukmu</h2>
+                  <p style="font-size:16px;line-height:1.65">"${esc(streakRewardMessage(streak))}"</p>
+                  <div class="row" style="margin-top:12px">
+                    <button data-a="aireward">✨ Minta Kalimat Baru dari Gemini</button>
+                  </div>
+                </div>`
+              : `<div class="box">
+                  <b>🔥 Streak saat ini: ${streak} hari</b> (Terbaik: ${S.bestStreak || streak} hari)
+                  <div class="bar"><i style="width:${Math.min(100, Math.round((streak / 3) * 100))}%"></i></div>
+                  <small class="mu">Capai minimal 3 hari streak tanpa putus untuk membuka reward kalimat menyentuh.</small>
+                </div>`
+          }
+
+          <h2>Menit fokus 7 hari</h2>
+          <div class="chart">${d.map((x) => `<div>${x.m}<i style="height:${(x.m / max) * 90}px"></i>${x.k.slice(8)}</div>`).join("")}</div>
+          <h2>Waktu per tujuan, 7 hari</h2>
+          ${S.goals.map((g) => `<p>${esc(g.n)}: ${mins(g.id, ago(6))} menit</p>`).join("") || '<p class="mu">Belum ada tujuan.</p>'}
+          <h2>Riwayat</h2>
+          ${
             S.log
               .slice(-10)
               .reverse()
@@ -1207,65 +1827,110 @@ ${free >= 15 && S.goals.length ? `<h2>Ada waktu kosong ${free} menit</h2><div cl
             '<p class="mu">Selesaikan satu aktivitas untuk mengisi riwayat.</p>'
           }`;
         },
+
         settings() {
-          return `<h1>Pengaturan</h1><label>Nama<input id="sn" value="${esc(S.name)}"></label><div class="two"><label>Bangun<input id="sw" type="time" value="${S.wake}"></label><label>Tidur (sebelum tengah malam)<input id="ss" type="time" value="${S.sleep}"></label></div><label>Kewajiban tetap, satu per baris<textarea id="sb" rows="5">${esc(S.busy)}</textarea></label><label>Tema<select id="th">${[
-            ["", "Ikuti perangkat"],
-            ["light", "Terang"],
-            ["dark", "Gelap"],
-          ]
-            .map(
-              (t) =>
-                `<option value="${t[0]}" ${t[0] === S.theme ? "selected" : ""}>${t[1]}</option>`,
-            )
-            .join(
-              "",
-            )}</select></label><button class="p" data-a="set">Simpan pengaturan</button>${T || WEB ? `<h2>AI Gemini</h2><label>API key<input id="gk" type="password" autocomplete="off"></label><label>Model<input id="gm" value="gemini-3.8-flash"></label><button data-a="key">Simpan API key</button>` : ""}<p role="status">${esc(note)}</p>`;
+          const acc = AUTH.accounts.find((a) => a.email === AUTH.currentEmail);
+          return `<h1>Pengaturan</h1>
+          <div class="box">
+            <h2>Profil & Tema</h2>
+            <label>Nama panggilan<input id="sn" value="${esc(S.name)}"></label>
+            <div class="two">
+              <label>Tema tampilan<select id="th">${[
+                ["", "Ikuti perangkat"],
+                ["light", "Terang"],
+                ["dark", "Gelap"],
+              ]
+                .map(
+                  (t) =>
+                    `<option value="${t[0]}" ${t[0] === S.theme ? "selected" : ""}>${t[1]}</option>`,
+                )
+                .join("")}</select></label>
+              <label>Notifikasi jadwal<select id="nf">
+                <option value="1" ${S.notif ? "selected" : ""}>Aktif</option>
+                <option value="0" ${!S.notif ? "selected" : ""}>Non-aktif</option>
+              </select></label>
+            </div>
+            <div class="two">
+              <label>Jam bangun<input id="sw" type="time" value="${S.wake}"></label>
+              <label>Jam tidur (sebelum 24:00)<input id="ss" type="time" value="${S.sleep}"></label>
+            </div>
+            <label>Kewajiban tetap (1 per baris, format: Nama HH:MM-HH:MM)<textarea id="sb" rows="4">${esc(S.busy)}</textarea></label>
+            <label>Hal wajib yang harus ada di setiap program (1 per baris, opsional durasi dalam kurung)<textarea id="smand" rows="3" placeholder="Contoh:&#10;Sholat 5 waktu (15)&#10;Olahraga ringan (20)">${esc(S.mandatory || "")}</textarea></label>
+            <button class="p" data-a="set">Simpan pengaturan</button>
+          </div>
+
+          <div class="box">
+            <h2>AI Gemini</h2>
+            <p class="mu" style="font-size:13.5px">Status: ${S.geminiConfigured ? '<span class="badge">API Key tersimpan</span>' : '<span class="badge hi">Belum diisi</span>'}. Gemini tetap membutuhkan API Key dari Google AI Studio agar Coach & Rekomendasi Program bisa berjalan.</p>
+            <label>API key Gemini<input id="gk" type="password" autocomplete="off" placeholder="AIza..."></label>
+            <label>Model Gemini<select id="gm">
+              ${["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"].map((m) => `<option value="${m}" ${m === (S.geminiModel || DEFAULT_MODEL) ? "selected" : ""}>${m}</option>`).join("")}
+            </select></label>
+            <button data-a="key">Simpan API key</button>
+          </div>
+
+          <div class="box">
+            <h2>Google Cloud OAuth</h2>
+            <p class="mu" style="font-size:13.5px">Isi Client ID & Client Secret (tipe <b>Desktop app</b> dari Google Cloud Console) untuk login Google OAuth asli.</p>
+            <label>Google Client ID<input id="gcid" type="text" placeholder="xxxx.apps.googleusercontent.com"></label>
+            <label>Google Client Secret<input id="gcsec" type="password" autocomplete="off" placeholder="GOCSPX-..."></label>
+            <button data-a="saveoauth">Simpan Google OAuth</button>
+          </div>
+
+          <div class="box">
+            <h2>Akun</h2>
+            <p class="mu">Masuk sebagai <b>${esc(acc?.email || "-")}</b> (${acc?.provider === "google" ? "Google" : "Akun Lokal"})</p>
+            <div class="row" style="margin-top:12px">
+              <button class="btn-danger" data-a="logout">Logout</button>
+            </div>
+          </div>
+          <p role="status">${esc(note)}</p>`;
         },
       };
-      function review() {
-        const since = ago(6),
-          ds = Object.entries(S.days)
-            .filter(([k]) => k >= since)
-            .map((e) => e[1]),
-          t = ds.reduce((a, x) => a + x.total, 0),
-          n = ds.reduce((a, x) => a + x.done, 0);
-        if (!n)
-          return "Belum cukup data untuk evaluasi. Selesaikan beberapa aktivitas dulu.";
-        const r = [...S.goals].sort(
-          (a, b) => mins(a.id, since) - mins(b.id, since),
-        );
-        return `Minggu ini ${n} dari ${t} aktivitas selesai (${Math.round((n / t) * 100)}%) pada ${ds.filter((x) => x.done).length} hari aktif.${r.length > 1 ? ` Paling berkembang: ${r[r.length - 1].n}. Perlu perhatian: ${r[0].n}.` : ""}`;
+
+      function renderModal() {
+        const root = $("#modal-root");
+        if (!showGoogleModal) {
+          root.innerHTML = "";
+          return;
+        }
+        root.innerHTML = `<div class="modal-backdrop">
+          <div class="modal-card">
+            <h2 style="margin-top:0">Setup Google Cloud OAuth</h2>
+            <p class="mu" style="font-size:13.5px">Masukkan <b>Client ID</b> & <b>Client Secret</b> (tipe <b>Desktop app</b> dari Google Cloud Console). Setelah disimpan, browser akan terbuka untuk login akun Google aslimu.</p>
+            <label>Google Client ID<input id="g-cid" placeholder="123456-abc.apps.googleusercontent.com"></label>
+            <label>Google Client Secret<input id="g-csec" type="password" autocomplete="off" placeholder="GOCSPX-..."></label>
+            <div class="row" style="margin-top:16px">
+              <button class="p" data-a="googlesubmit">Simpan & Login Google</button>
+              <button data-a="closegoogle">Batal</button>
+            </div>
+          </div>
+        </div>`;
       }
-      function ask(q) {
-        const l = q.toLowerCase(),
-          n = S.items
-            .filter((i) => i.st === "todo")
-            .sort((a, b) => b.pr - a.pr)[0];
-        const a = /malas|capek|lelah/.test(l)
-          ? n
-            ? `Wajar. Coba 10 menit pertama dari "${n.n}", lalu putuskan mau lanjut atau istirahat.`
-            : "Tidak ada yang mendesak. Istirahatlah."
-          : /tertinggal|kemarin|telat/.test(l)
-            ? 'Utang kemarin tidak perlu dikejar sekaligus. Tekan "Susun ulang" di halaman Hari ini; tujuan yang kurang waktunya akan didahulukan.'
-            : /progr?es|minggu/.test(l)
-              ? review()
-              : /kosong|waktu/.test(l)
-                ? n
-                  ? `Kerjakan "${n.n}" (${n.d} menit), lalu istirahat 10 menit.`
-                  : "Pilih rekomendasi di halaman Hari ini, atau istirahat."
-                : /fokus|belajar/.test(l)
-                  ? "Buka halaman Tujuan, naikkan prioritasnya ke Tinggi, lalu susun ulang jadwal."
-                  : "Aku baru bisa menjawab soal rasa malas, ketertinggalan, fokus, waktu kosong, dan progres.";
-        const c = { q, a };
-        S.chat = [c, ...S.chat].slice(0, 8);
-        aiAsk(c);
-      }
+
+      /* =========================================================
+         RENDER & REAL-TIME LOOP
+         ========================================================= */
       function render() {
+        document.documentElement.dataset.theme = S.theme;
+        const nav = $("nav"),
+          main = $("main");
+
+        if (!AUTH.currentEmail) {
+          nav.classList.add("hidden");
+          main.classList.add("auth-mode");
+          main.innerHTML = renderAuth();
+          renderModal();
+          return;
+        }
+
         roll();
         stats();
         save();
-        document.documentElement.dataset.theme = S.theme;
-        $("nav").innerHTML = [
+        nav.classList.remove("hidden");
+        main.classList.remove("auth-mode");
+
+        nav.innerHTML = [
           ["today", "Hari ini"],
           ["goals", "Tujuan"],
           ["coach", "Coach"],
@@ -1277,71 +1942,280 @@ ${free >= 15 && S.goals.length ? `<h2>Ada waktu kosong ${free} menit</h2><div cl
               `<button class="${t[0] === tab ? "on" : ""}" data-a="tab:${t[0]}">${t[1]}</button>`,
           )
           .join("");
-        $("main").innerHTML = views[tab]();
+        main.innerHTML = views[tab]();
+        renderModal();
         tick();
         fx();
       }
+
       function tick() {
+        if (!AUTH.currentEmail) return;
+        const d = new Date();
+        const cl = $("#rt-clock");
+        if (cl) cl.textContent = clockStr(d);
+
+        // Midnight auto-rollover check in real time
+        if (S.date && S.date !== day(d)) {
+          roll();
+          render();
+          return;
+        }
+
+        // Running timer update
         const r = S.items.find((i) => i.st === "run"),
           e = $("#tm");
         if (r && e) {
-          const s = ((Date.now() - r.t) / 1000) | 0;
+          const s = Math.max(0, Math.floor((Date.now() - r.t) / 1000));
           e.textContent =
-            ((s / 60) | 0) + ":" + String(s % 60).padStart(2, "0");
+            String(Math.floor(s / 60)).padStart(2, "0") +
+            ":" +
+            String(s % 60).padStart(2, "0");
+        }
+
+        // Real-time schedule notification check
+        const curMin = now();
+        if (S.notif && curMin !== lastMinuteChecked) {
+          lastMinuteChecked = curMin;
+          for (const item of S.items) {
+            if (item.st === "todo" && item.s === curMin && !notifiedToday.has(item.id)) {
+              notifiedToday.add(item.id);
+              sendSystemNotif("Waktunya Aktivitas", `${item.n} (${item.d} menit) dimulai sekarang.`);
+            }
+          }
         }
       }
+
+      /* =========================================================
+         EVENT HANDLERS
+         ========================================================= */
       document.addEventListener("click", (e) => {
         const b = e.target.closest("[data-a]");
         if (!b) return;
-        const [a, v] = b.dataset.a.split(":"),
-          i = S.items.find((i) => i.id === v),
-          V = (id) => $("#" + id).value.trim();
+        const raw = b.dataset.a;
+        const idx = raw.indexOf(":");
+        const a = idx < 0 ? raw : raw.slice(0, idx);
+        const v = idx < 0 ? "" : raw.slice(idx + 1);
+        const i = S.items.find((x) => x.id === v);
+        const V = (id) => ($("#" + id) ? $("#" + id).value.trim() : "");
+
         if (a !== "del") note = "";
+
+        // Auth actions
+        if (a === "authmode") {
+          authMode = v;
+          authErr = "";
+          render();
+          return;
+        }
+        if (a === "authsubmit") {
+          const email = V("au-email").toLowerCase();
+          const pw = $("#au-pw")?.value || "";
+          if (!email || pw.length < 4) {
+            authErr = "Isi email/username dan password (minimal 4 karakter).";
+            render();
+            return;
+          }
+          if (authMode === "register") {
+            const name = V("au-name") || email.split("@")[0];
+            if (AUTH.accounts.some((ac) => ac.email === email)) {
+              authErr = "Email/username sudah terdaftar. Silakan masuk.";
+              render();
+              return;
+            }
+            AUTH.accounts.push({
+              email,
+              name,
+              passwordHash: hashPw(pw),
+              provider: "local",
+              createdAt: Date.now(),
+            });
+            AUTH.currentEmail = email;
+            saveAuth();
+            loadUserState(email, name);
+            tab = "today";
+            authErr = "";
+            render();
+            return;
+          } else {
+            const acc = AUTH.accounts.find((ac) => ac.email === email);
+            if (!acc || acc.passwordHash !== hashPw(pw)) {
+              authErr = "Email/username atau password salah.";
+              render();
+              return;
+            }
+            AUTH.currentEmail = email;
+            saveAuth();
+            loadUserState(email, acc.name);
+            tab = "today";
+            authErr = "";
+            render();
+            return;
+          }
+        }
+        if (a === "opengoogle") {
+          if (!T) {
+            authErr = "Login Google Cloud OAuth berjalan di aplikasi desktop NZora (bukan mode browser biasa).";
+            render();
+            return;
+          }
+          (async () => {
+            try {
+              const configured = await T.core.invoke("has_google_oauth");
+              if (!configured) {
+                showGoogleModal = true;
+                renderModal();
+                return;
+              }
+              googleBusy = true;
+              authErr = "";
+              render();
+              const profile = await T.core.invoke("google_oauth_login");
+              const gEmail = String(profile.email || "").toLowerCase();
+              const gName = String(profile.name || gEmail.split("@")[0] || "Pengguna Google");
+              if (!gEmail) throw "Email Google tidak terbaca.";
+              let acc = AUTH.accounts.find((ac) => ac.email === gEmail);
+              if (!acc) {
+                acc = {
+                  email: gEmail,
+                  name: gName,
+                  passwordHash: "",
+                  provider: "google",
+                  createdAt: Date.now(),
+                };
+                AUTH.accounts.push(acc);
+              } else {
+                acc.name = gName;
+                acc.provider = "google";
+              }
+              AUTH.currentEmail = gEmail;
+              saveAuth();
+              googleBusy = false;
+              loadUserState(gEmail, gName);
+              tab = "today";
+              render();
+            } catch (err) {
+              googleBusy = false;
+              authErr = typeof err === "string" ? err : err?.message || "Gagal login dengan Google.";
+              render();
+            }
+          })();
+          return;
+        }
+        if (a === "closegoogle") {
+          showGoogleModal = false;
+          renderModal();
+          return;
+        }
+        if (a === "googlesubmit") {
+          const cid = V("g-cid");
+          const csec = $("#g-csec")?.value.trim() || "";
+          if (!cid) {
+            showToast("Masukkan Google Cloud Client ID terlebih dahulu.");
+            return;
+          }
+          if (!T) {
+            showToast("OAuth hanya berjalan di aplikasi Tauri.");
+            return;
+          }
+          T.core
+            .invoke("save_google_oauth", { clientId: cid, clientSecret: csec })
+            .then(() => {
+              showGoogleModal = false;
+              renderModal();
+              $("[data-a=opengoogle]")?.click();
+            })
+            .catch((err) => showToast(String(err)));
+          return;
+        }
+        if (a === "saveoauth") {
+          const cid = V("gcid");
+          const csec = $("#gcsec")?.value.trim() || "";
+          if (!T) {
+            note = "Pengaturan OAuth hanya tersedia di aplikasi desktop Tauri.";
+          } else if (!cid) {
+            note = "Isi Google Client ID dulu.";
+          } else {
+            T.core
+              .invoke("save_google_oauth", { clientId: cid, clientSecret: csec })
+              .then(() => {
+                note = "Google Cloud OAuth tersimpan.";
+                render();
+              })
+              .catch((err) => {
+                note = String(err);
+                render();
+              });
+            return;
+          }
+        }
+        if (a === "logout") {
+          save();
+          AUTH.currentEmail = null;
+          saveAuth();
+          S = defaultState();
+          note = "";
+          render();
+          return;
+        }
+        if (a === "closetoast") {
+          toastMsg = "";
+          const r = $("#toast-root");
+          if (r) r.innerHTML = "";
+          return;
+        }
+
+        // App actions
         if (a === "tab") {
           tab = v;
           edit = null;
         }
-        if (a === "start") {
-          if (S.items.some((x) => x.st === "run"))
+        if (a === "lockprogram") {
+          if (!S.items.length) {
+            note = "Belum ada aktivitas di jadwal. Tambahkan tujuan atau hal wajib dulu.";
+          } else {
+            S.lockedDate = day();
+            note = "Program hari ini dikunci! Selamat mengerjakan, tidak bisa diubah lagi sampai besok.";
+          }
+        }
+        if (a === "start" && i) {
+          if (S.items.some((x) => x.st === "run")) {
             note = "Selesaikan dulu aktivitas yang sedang berjalan.";
-          else {
+          } else {
             i.st = "run";
             i.t = Date.now();
           }
         }
-        if (a === "done") {
-          const m = i.t ? Math.max(1, Math.round((Date.now() - i.t) / 6e4)) : 0;
+        if (a === "done" && i) {
+          const m = i.t ? Math.max(1, Math.round((Date.now() - i.t) / 6e4)) : i.d;
           i.st = "done";
-          if (m)
-            S.log.push({
-              date: day(),
-              g: i.g,
-              n: i.n,
-              min: Math.min(m, i.d * 2),
-            });
-          note = "Selesai: " + i.n + ". " + (m ? m + " menit tercatat." : "");
+          S.log.push({
+            date: day(),
+            g: i.g,
+            n: i.n,
+            min: Math.min(m, i.d * 2),
+          });
+          note = `Selesai: ${i.n}. ${m} menit tercatat.`;
         }
-        if (a === "move") move(i);
-        if (a === "plan") {
-          plan();
-          aiPlan();
-        }
-        if (a === "add") {
-          const g = S.goals.find((g) => g.id === v),
-            d = Math.min(gap(), g.dur, 45),
-            x = item(g, now(), d);
-          x.st = "run";
-          x.t = Date.now();
-          S.items.push(x);
+        if (a === "move" && i) move(i);
+        if (a === "plan") plan();
+        if (a === "aiplan") aiPlan();
+        if (a === "add" && !isLocked()) {
+          const g = S.goals.find((x) => x.id === v);
+          if (g) {
+            const d = Math.min(gap(), g.dur, 45);
+            const x = item(g, now(), d);
+            x.st = "run";
+            x.t = Date.now();
+            S.items.push(x);
+          }
         }
         if (a === "rest") note = "Istirahat juga bagian dari rencana.";
         if (a === "demo") {
           S.goals = [
-            ["Belajar kuliah", "Academic", 3, 60],
-            ["Coding proyek pribadi", "Career & Skills", 3, 60],
+            ["Belajar / Kuliah", "Academic", 3, 60],
+            ["Proyek Pribadi", "Career & Skills", 3, 60],
             ["Olahraga", "Health", 2, 30],
-            ["Belajar agama", "Spirituality", 2, 30],
-            ["Membaca buku", "Personal", 1, 20],
+            ["Membaca Buku", "Personal", 1, 20],
           ].map((g, k) => ({
             id: "d" + k,
             n: g[0],
@@ -1352,36 +2226,38 @@ ${free >= 15 && S.goals.length ? `<h2>Ada waktu kosong ${free} menit</h2><div cl
             target: "",
             deadline: "",
           }));
-          plan();
-          aiPlan();
+          if (!isLocked()) plan();
         }
         if (a === "goal") {
           const n = V("gn");
           if (!n) note = "Isi nama tujuan dulu.";
           else {
             const g = {
-                id: edit || "g" + Date.now(),
-                n,
-                target: V("gt"),
-                cat: V("gc"),
-                pr: +V("gp"),
-                dur: Math.min(90, Math.max(15, +V("gd") || 45)),
-                hours: Math.max(1, +V("gh") || 50),
-                deadline: V("gl"),
-              },
-              k = S.goals.findIndex((x) => x.id === g.id);
+              id: edit || "g" + Date.now(),
+              n,
+              target: V("gt"),
+              cat: V("gc"),
+              pr: +V("gp"),
+              dur: Math.min(90, Math.max(15, +V("gd") || 45)),
+              hours: Math.max(1, +V("gh") || 50),
+              deadline: V("gl"),
+            };
+            const k = S.goals.findIndex((x) => x.id === g.id);
             k < 0 ? S.goals.push(g) : (S.goals[k] = g);
-            S.items = S.items.filter((x) => x.g !== g.id || x.st !== "todo");
+            if (!isLocked()) {
+              S.items = S.items.filter((x) => x.g !== g.id || x.st !== "todo");
+              plan();
+            }
             edit = null;
-            plan();
-            note = "Tujuan disimpan dan jadwal disusun ulang.";
-            aiPlan();
+            note = isLocked()
+              ? "Tujuan disimpan (akan berlaku pada program hari baru besok)."
+              : "Tujuan disimpan dan jadwal disusun ulang.";
           }
         }
         if (a === "edit") {
           edit = v;
           render();
-          $("#gn").focus();
+          $("#gn")?.focus();
           return;
         }
         if (a === "del") {
@@ -1390,58 +2266,99 @@ ${free >= 15 && S.goals.length ? `<h2>Ada waktu kosong ${free} menit</h2><div cl
             return;
           }
           S.goals = S.goals.filter((g) => g.id !== v);
-          S.items = S.items.filter((x) => x.g !== v || x.st === "done");
+          if (!isLocked()) {
+            S.items = S.items.filter((x) => x.g !== v || x.st === "done");
+          }
           edit = null;
         }
         if (a === "key") {
-          if (!V("gk")) note = "Isi API key dulu.";
-          else
-            saveKey(V("gk"), V("gm") || "gemini-3.8-flash")
+          if (!V("gk")) note = "Isi API key Gemini dulu.";
+          else {
+            saveKey(V("gk"), V("gm") || DEFAULT_MODEL)
               .then(() => {
-                note = "API key tersimpan.";
-                S.ai = null;
+                note = "API key Gemini tersimpan.";
                 render();
-                aiPlan();
               })
               .catch((x) => {
                 note = String(x);
                 render();
               });
+          }
         }
-        if (a === "ask") ask(v);
-        if (a === "send" && V("q")) ask(V("q"));
+        if (a === "ask") {
+          const c = { q: v, a: "..." };
+          S.chat = [c, ...S.chat].slice(0, 20);
+          aiAsk(c);
+        }
+        if (a === "send" && V("q")) {
+          const c = { q: V("q"), a: "..." };
+          S.chat = [c, ...S.chat].slice(0, 20);
+          aiAsk(c);
+        }
+        if (a === "clearchat") {
+          S.chat = [];
+        }
+        if (a === "savenote") {
+          S.curhatNote = V("curhat-note");
+          showToast("Catatan pribadi untuk Gemini tersimpan.");
+        }
+        if (a === "aireward") {
+          aiStreakReward(calcStreak());
+          return;
+        }
         if (a === "set") {
-          if (!V("sw") || !V("ss") || V("sw") >= V("ss"))
+          if (!V("sw") || !V("ss") || V("sw") >= V("ss")) {
             note = "Jam tidur harus setelah jam bangun.";
-          else {
+          } else {
+            const notifOn = V("nf") === "1";
+            if (notifOn && typeof Notification !== "undefined" && Notification.permission === "default") {
+              try {
+                Notification.requestPermission();
+              } catch (err) {}
+            }
             Object.assign(S, {
-              name: V("sn"),
+              name: V("sn") || S.name,
               wake: V("sw"),
               sleep: V("ss"),
               busy: V("sb"),
+              mandatory: V("smand"),
               theme: V("th"),
+              notif: notifOn,
             });
-            plan();
-            note = "Tersimpan. Jadwal disusun ulang.";
+            if (!isLocked()) plan();
+            note = isLocked()
+              ? "Pengaturan disimpan. Perubahan jadwal berlaku besok."
+              : "Pengaturan disimpan & jadwal diperbarui.";
           }
         }
         render();
       });
+
       document.addEventListener("change", (e) => {
-        if (e.target.id === "en") {
+        if (e.target.id === "en" && !isLocked()) {
           S.energy = e.target.value;
           plan();
           render();
         }
+        if (e.target.id === "th") {
+          S.theme = e.target.value;
+          document.documentElement.dataset.theme = S.theme;
+          save();
+        }
       });
+
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" && e.target.id === "q")
-          $("[data-a=send]").click();
+        if (e.key === "Enter" && !e.shiftKey && e.target.id === "q") {
+          e.preventDefault();
+          $("[data-a=send]")?.click();
+        }
       });
+
       setInterval(tick, 1000);
-      setInterval(() => {
-        if (tab === "today" && document.activeElement.id !== "en") render();
-      }, 60000);
+
+      /* =========================================================
+         3D ORB & VISUAL FX
+         ========================================================= */
       const calm = matchMedia("(prefers-reduced-motion:reduce)").matches,
         order = ["today", "goals", "coach", "progress", "settings"];
       let gl,
@@ -1451,57 +2368,58 @@ ${free >= 15 && S.goals.length ? `<h2>Ada waktu kosong ${free} menit</h2><div cl
         boost = 0,
         drag = null,
         spin = 0;
+
       function init() {
         if (gl !== undefined) return;
         gl = null;
         if (!window.THREE || navigator.deviceMemory <= 2) return;
         try {
-          const T = THREE,
-            R = new T.WebGLRenderer({ antialias: true, alpha: true }),
-            sc = new T.Scene(),
-            cam = new T.PerspectiveCamera(36, 1, 0.1, 50);
+          const T3 = THREE,
+            R = new T3.WebGLRenderer({ antialias: true, alpha: true }),
+            sc = new T3.Scene(),
+            cam = new T3.PerspectiveCamera(36, 1, 0.1, 50);
           cam.position.z = 8.4;
           R.setPixelRatio(Math.min(devicePixelRatio, 1.6));
           R.setSize(300, 300);
-          R.outputEncoding = T.sRGBEncoding;
-          R.toneMapping = T.ACESFilmicToneMapping;
-          const env = new T.Scene();
-          env.background = new T.Color(0x24342f);
+          R.outputEncoding = T3.sRGBEncoding;
+          R.toneMapping = T3.ACESFilmicToneMapping;
+          const env = new T3.Scene();
+          env.background = new T3.Color(0x24342f);
           [
             [0xffffff, 0, 6, 2],
             [0xffc27a, -6, 0, 1],
             [0x7fe0c8, 6, -1, 2],
             [0xffffff, 2, 2, 7],
           ].forEach(([c, x, y, z]) => {
-            const m = new T.Mesh(
-              new T.PlaneGeometry(5, 3),
-              new T.MeshBasicMaterial({ color: c, side: 2 }),
+            const m = new T3.Mesh(
+              new T3.PlaneGeometry(5, 3),
+              new T3.MeshBasicMaterial({ color: c, side: 2 }),
             );
             m.position.set(x, y, z);
             m.lookAt(0, 0, 0);
             env.add(m);
           });
-          sc.environment = new T.PMREMGenerator(R).fromScene(env, 0.04).texture;
+          sc.environment = new T3.PMREMGenerator(R).fromScene(env, 0.04).texture;
           const mat = (o) =>
-              new T.MeshPhysicalMaterial(
+              new T3.MeshPhysicalMaterial(
                 Object.assign(
                   { metalness: 0.85, roughness: 0.22, clearcoat: 1 },
                   o,
                 ),
               ),
             add = (g, m) => {
-              const x = new T.Mesh(g, m);
+              const x = new T3.Mesh(g, m);
               root.add(x);
               return x;
             },
-            root = new T.Group();
+            root = new T3.Group();
           sc.add(root);
           const knot = add(
-            new T.TorusKnotGeometry(1, 0.34, 160, 24),
+            new T3.TorusKnotGeometry(1, 0.34, 160, 24),
             mat({ color: 0x5fae9b }),
           );
-          const shell = add(
-            new T.SphereGeometry(1.85, 48, 48),
+          add(
+            new T3.SphereGeometry(1.85, 48, 48),
             mat({
               color: 0xcfeee5,
               metalness: 0.1,
@@ -1511,21 +2429,21 @@ ${free >= 15 && S.goals.length ? `<h2>Ada waktu kosong ${free} menit</h2><div cl
               depthWrite: false,
             }),
           );
-          const track = add(
-              new T.TorusGeometry(2.2, 0.018, 8, 100),
-              mat({ color: 0x8a9a95 }),
-            ),
-            arc = add(
-              new T.BufferGeometry(),
-              mat({ color: 0xe5b979, roughness: 0.3 }),
-            );
+          add(
+            new T3.TorusGeometry(2.2, 0.018, 8, 100),
+            mat({ color: 0x8a9a95 }),
+          );
+          const arc = add(
+            new T3.BufferGeometry(),
+            mat({ color: 0xe5b979, roughness: 0.3 }),
+          );
           const moons = [0.24, 0.15, 0.1].map((k) =>
             add(
-              new T.SphereGeometry(k, 24, 24),
+              new T3.SphereGeometry(k, 24, 24),
               mat({ color: k > 0.2 ? 0xe5b979 : 0xe8eee9, roughness: 0.15 }),
             ),
           );
-          const key = new T.DirectionalLight(0xffffff, 0.9);
+          const key = new T3.DirectionalLight(0xffffff, 0.9);
           key.position.set(3, 4, 5);
           sc.add(key);
           let pc = -1,
@@ -1537,7 +2455,7 @@ ${free >= 15 && S.goals.length ? `<h2>Ada waktu kosong ${free} menit</h2><div cl
             if (Math.abs(want - pc) > 0.4) {
               pc = pc < 0 || calm ? want : pc + (want - pc) * 0.08;
               arc.geometry.dispose();
-              arc.geometry = new T.TorusGeometry(
+              arc.geometry = new T3.TorusGeometry(
                 2.2,
                 0.07,
                 12,
@@ -1572,6 +2490,7 @@ ${free >= 15 && S.goals.length ? `<h2>Ada waktu kosong ${free} menit</h2><div cl
           gl = null;
         }
       }
+
       function fx() {
         init();
         const el = $("#scene");
@@ -1594,6 +2513,7 @@ ${free >= 15 && S.goals.length ? `<h2>Ada waktu kosong ${free} menit</h2><div cl
           scrollTo(0, 0);
         }
       }
+
       addEventListener("pointermove", (e) => {
         px = e.clientX / innerWidth - 0.5;
         py = e.clientY / innerHeight - 0.5;
@@ -1627,30 +2547,8 @@ ${free >= 15 && S.goals.length ? `<h2>Ada waktu kosong ${free} menit</h2><div cl
         },
         true,
       );
-      addEventListener(
-        "scroll",
-        () => {
-          const el = $("#scene");
-          if (el && !calm)
-            el.style.transform = `translateY(${scrollY * 0.25}px)`;
-          if (el) el.style.opacity = Math.max(0, 1 - scrollY / 420);
-        },
-        { passive: true },
-      );
-      addEventListener("keydown", (e) => {
-        if (
-          !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) &&
-          !e.ctrlKey &&
-          !e.metaKey &&
-          order[e.key - 1]
-        ) {
-          tab = order[e.key - 1];
-          edit = null;
-          render();
-        }
-      });
+
       render();
-      if (S.goals.length && !(S.ai && S.ai.date === day())) aiPlan();
     </script>
   </body>
 </html>

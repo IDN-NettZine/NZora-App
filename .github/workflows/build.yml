@@ -29,6 +29,9 @@ jobs:
         run: npx tauri icon icon.png
 
       - name: Build Windows
+        env:
+          NZORA_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          NZORA_GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
         run: npx tauri build
 
       - name: Upload Windows installer
@@ -88,6 +91,9 @@ jobs:
         run: npx tauri icon icon.png
 
       - name: Build Android APK
+        env:
+          NZORA_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          NZORA_GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
         run: npx tauri android build --apk --debug --target aarch64
 
       - name: Upload Android APK
