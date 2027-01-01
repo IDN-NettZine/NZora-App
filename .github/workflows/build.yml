@@ -57,21 +57,16 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      # FIX: Explicitly remove deprecated tools package
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          accept-android-sdk-licenses: false
-
-      - name: Accept Android SDK Licenses
-        shell: bash
-        run: |
-          set -o pipefail
-          yes | sdkmanager --licenses
+          packages: platform-tools
+          accept-android-sdk-licenses: true
 
       - name: Install Android SDK and NDK
         run: |
           sdkmanager --install \
-            "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0" \
             "ndk;27.0.12077973"
