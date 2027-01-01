@@ -1,4 +1,3 @@
-
 name: Build NZora
 
 on: [push, workflow_dispatch]
@@ -61,7 +60,13 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          accept-android-sdk-licenses: true
+          accept-android-sdk-licenses: false
+
+      - name: Accept Android SDK Licenses
+        shell: bash
+        run: |
+          set -o pipefail
+          yes | sdkmanager --licenses
 
       - name: Install Android SDK and NDK
         run: |
