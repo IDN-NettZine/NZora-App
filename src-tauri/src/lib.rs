@@ -29,6 +29,73 @@ fn save_key(app: AppHandle, key: String, model: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn set_gemini_model(app: AppHandle, model: String) -> Result<(), String> {
+    let path = config_path(&app)?;
+    let raw = fs::read_to_string(&path)
+        .map_err(|_| "Isi API key Gemini terlebih dahulu.".to_string())?;
+    let mut cfg: Value = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+    cfg["model"] = json!(model.trim());
+    fs::write(path, cfg.to_string()).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn list_gemini_models(app: AppHandle, key: Option<String>) -> Result<Vec<Value>, String> {
+    let api_key = match key.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        Some(k) => k.to_string(),
+        None => {
+            let raw = fs::read_to_string(config_path(&app)?)
+                .map_err(|_| "Isi API key Gemini terlebih dahulu.".to_string())?;
+            let cfg: Value = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+            cfg["key"].as_str().unwrap_or("").trim().to_string()
+        }
+    };
+    if api_key.is_empty() {
+        return Err("API key Gemini kosong.".into());
+    }
+    let res = reqwest::Client::new()
+        .get("https://generativelanguage.googleapis.com/v1beta/models?pageSize=100")
+        .header("x-goog-api-key", api_key)
+        .timeout(Duration::from_secs(30))
+        .send()
+        .await
+        .map_err(|e| e.to_string())?;
+    let status = res.status();
+    let data: Value = res.json().await.map_err(|e| e.to_string())?;
+    if !status.is_success() {
+        return Err(
+            data["error"]["message"]
+                .as_str()
+                .unwrap_or("Gagal mengambil daftar model Gemini.")
+                .to_string(),
+        );
+    }
+    let mut list: Vec<Value> = data["models"]
+        .as_array()
+        .map(|arr| {
+            arr.iter()
+                .filter(|m| {
+                    m["supportedGenerationMethods"]
+                        .as_array()
+                        .map(|methods| methods.iter().any(|x| x.as_str() == Some("generateContent")))
+                        .unwrap_or(false)
+                })
+                .filter_map(|m| {
+                    let full = m["name"].as_str()?;
+                    let id = full.strip_prefix("models/").unwrap_or(full);
+                    if !id.contains("gemini") {
+                        return None;
+                    }
+                    let label = m["displayName"].as_str().unwrap_or(id);
+                    Some(json!({ "id": id, "name": label }))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    list.reverse();
+    Ok(list)
+}
+
+#[tauri::command]
 fn save_google_oauth(app: AppHandle, client_id: String, client_secret: String) -> Result<(), String> {
     let cid = client_id.trim();
     if cid.is_empty() {
@@ -347,6 +414,77 @@ async fn google_oauth_login(app: AppHandle) -> Result<Value, String> {
 }
 
 #[tauri::command]
+async fn detect_ip_location() -> Result<Value, String> {
+    let res = reqwest::Client::new()
+        .get("http://ip-api.com/json/?fields=status,message,country,regionName,city,lat,lon,timezone")
+        .timeout(Duration::from_secs(15))
+        .send()
+        .await
+        .map_err(|e| format!("Gagal mendeteksi lokasi: {}", e))?;
+    let data: Value = res.json().await.map_err(|e| e.to_string())?;
+    if data["status"].as_str() != Some("success") {
+        return Err(data["message"].as_str().unwrap_or("Gagal membaca lokasi IP.").to_string());
+    }
+    Ok(json!({
+        "lat": data["lat"],
+        "lon": data["lon"],
+        "city": data["city"].as_str().or_else(|| data["regionName"].as_str()).unwrap_or("Lokasi Terdeteksi"),
+        "country": data["country"].as_str().unwrap_or(""),
+        "timezone": data["timezone"].as_str().unwrap_or("")
+    }))
+}
+
+#[tauri::command]
+async fn reverse_geocode(lat: f64, lon: f64) -> Result<Value, String> {
+    let url = format!(
+        "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude={}&longitude={}&localityLanguage=id",
+        lat, lon
+    );
+    let res = reqwest::Client::new()
+        .get(url)
+        .timeout(Duration::from_secs(15))
+        .send()
+        .await
+        .map_err(|e| e.to_string())?;
+    let data: Value = res.json().await.map_err(|e| e.to_string())?;
+    let city = data["city"]
+        .as_str()
+        .filter(|s| !s.is_empty())
+        .or_else(|| data["locality"].as_str().filter(|s| !s.is_empty()))
+        .or_else(|| data["principalSubdivision"].as_str().filter(|s| !s.is_empty()))
+        .unwrap_or("Lokasi GPS");
+    let country = data["countryName"].as_str().unwrap_or("");
+    Ok(json!({ "lat": lat, "lon": lon, "city": city, "country": country }))
+}
+
+#[tauri::command]
+async fn fetch_prayer_times(lat: f64, lon: f64) -> Result<Value, String> {
+    // Method 20 = Kementerian Agama Republik Indonesia (KEMENAG)
+    let url = format!(
+        "https://api.aladhan.com/v1/timings?latitude={}&longitude={}&method=20",
+        lat, lon
+    );
+    let res = reqwest::Client::new()
+        .get(url)
+        .timeout(Duration::from_secs(20))
+        .send()
+        .await
+        .map_err(|e| format!("Gagal mengambil jadwal adzan: {}", e))?;
+    let data: Value = res.json().await.map_err(|e| e.to_string())?;
+    let t = &data["data"]["timings"];
+    if t.is_null() {
+        return Err("Jadwal adzan tidak ditemukan untuk lokasi ini.".into());
+    }
+    Ok(json!({
+        "Fajr": t["Fajr"].as_str().unwrap_or("04:45"),
+        "Dhuhr": t["Dhuhr"].as_str().unwrap_or("12:00"),
+        "Asr": t["Asr"].as_str().unwrap_or("15:15"),
+        "Maghrib": t["Maghrib"].as_str().unwrap_or("18:00"),
+        "Isha": t["Isha"].as_str().unwrap_or("19:15")
+    }))
+}
+
+#[tauri::command]
 async fn ask_gemini(app: AppHandle, prompt: String, as_json: bool) -> Result<String, String> {
     let raw = fs::read_to_string(config_path(&app)?)
         .map_err(|_| "Isi API key Gemini di menu Atur.".to_string())?;
@@ -390,6 +528,11 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
             save_key,
+            set_gemini_model,
+            list_gemini_models,
+            detect_ip_location,
+            reverse_geocode,
+            fetch_prayer_times,
             ask_gemini,
             save_google_oauth,
             has_google_oauth,

@@ -231,15 +231,11 @@
           box-shadow: none;
         }
         nav:before {
-          content: "NZora";
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          font-weight: 700;
-          letter-spacing: -0.03em;
-          font-size: 21px;
-          color: var(--tx);
-          padding: 0 14px 28px;
+          display: none;
+        }
+        .nav-brand {
+          display: flex !important;
+          padding: 0 12px 24px;
         }
         nav button {
           flex: 0;
@@ -260,6 +256,39 @@
         nav .on:after {
           transform: scaleY(1);
         }
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        text-decoration: none;
+      }
+      .nav-brand {
+        display: none;
+      }
+      .brand-mark {
+        width: 32px;
+        height: 32px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        background: linear-gradient(145deg, var(--pn-1), var(--pn-2));
+        border: 1px solid color-mix(in srgb, var(--ac) 35%, transparent);
+        box-shadow: 0 6px 16px -8px var(--ac);
+      }
+      .brand-word {
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: -0.045em;
+        line-height: 1;
+        color: var(--tx);
+      }
+      .brand-word span {
+        font-weight: 400;
+        color: var(--mu);
+        letter-spacing: -0.03em;
       }
 
       /* =========================================================
@@ -287,15 +316,15 @@
       }
 
       h1 {
-        font-weight: 600;
-        font-size: clamp(28px, 5.5vw, 48px);
-        letter-spacing: -0.04em;
-        line-height: 1.08;
-        margin: 0 0 8px;
+        font-weight: 700;
+        font-size: clamp(28px, 5.2vw, 46px);
+        letter-spacing: -0.045em;
+        line-height: 1.06;
+        margin: 0 0 10px;
       }
       h2 {
         font-weight: 600;
-        font-size: 19px;
+        font-size: 17.5px;
         letter-spacing: -0.025em;
         margin: 30px 0 12px;
         color: var(--tx);
@@ -1094,12 +1123,17 @@
         wake: "05:00",
         sleep: "22:00",
         busy: "Kuliah/Kerja 08:00-12:00\nMakan siang 12:00-13:00\nMakan malam 18:30-19:30",
-        mandatory: "Sholat / Refleksi (15)\nOlahraga ringan (20)",
+        mandatory: "Olahraga ringan (20)",
+        religion: "",
+        location: null,
+        prayerTimes: null,
         energy: "sedang",
         goals: [],
         date: "",
         lockedDate: "",
         items: [],
+        doneFixed: [],
+        doneReligion: [],
         log: [],
         days: {},
         chat: [],
@@ -1111,6 +1145,7 @@
         aiRewardStreak: 0,
         geminiConfigured: false,
         geminiModel: DEFAULT_MODEL,
+        geminiModels: [],
         ai: null,
       });
 
@@ -1210,10 +1245,153 @@
           });
       }
 
+      const RELIGION_PRESETS = {
+        islam: [
+          { n: "Sholat Subuh", s: mn("04:45"), d: 10 },
+          { n: "Sholat Dzuhur", s: mn("12:00"), d: 10 },
+          { n: "Sholat Ashar", s: mn("15:15"), d: 10 },
+          { n: "Sholat Maghrib", s: mn("18:00"), d: 10 },
+          { n: "Sholat Isya", s: mn("19:15"), d: 10 },
+        ],
+        kristen: [
+          { n: "Saat Teduh & Doa Pagi", s: mn("06:00"), d: 15 },
+          { n: "Renungan Harian", s: mn("19:30"), d: 15 },
+          { n: "Doa Malam", s: mn("21:30"), d: 10 },
+        ],
+        katolik: [
+          { n: "Doa Pagi & Bacaan Harian", s: mn("06:00"), d: 15 },
+          { n: "Doa Angelus / Siang", s: mn("12:00"), d: 10 },
+          { n: "Doa Malam & Pemeriksaan Batin", s: mn("21:30"), d: 15 },
+        ],
+        hindu: [
+          { n: "Puja Trisandya Pagi", s: mn("06:00"), d: 10 },
+          { n: "Puja Trisandya Siang", s: mn("12:00"), d: 10 },
+          { n: "Puja Trisandya Sore", s: mn("18:00"), d: 10 },
+        ],
+        buddha: [
+          { n: "Meditasi & Paritta Pagi", s: mn("06:00"), d: 15 },
+          { n: "Meditasi & Mindfulness Sore", s: mn("18:00"), d: 15 },
+          { n: "Refleksi & Metta Malam", s: mn("21:00"), d: 10 },
+        ],
+        konghucu: [
+          { n: "Sembahyang & Doa Pagi", s: mn("06:00"), d: 10 },
+          { n: "Refleksi Kebajikan Malam", s: mn("21:00"), d: 10 },
+        ],
+      };
+
+      const worship = () => {
+        if (S.religion === "islam" && S.prayerTimes && S.prayerTimes.date === day() && Array.isArray(S.prayerTimes.list)) {
+          return S.prayerTimes.list;
+        }
+        return RELIGION_PRESETS[S.religion] || [];
+      };
+
+      const isLocVerified = () => !!(S.location && S.location.verified && typeof S.location.lat === "number");
+
+      async function syncPrayerTimes() {
+        if (S.religion !== "islam" || !isLocVerified()) return;
+        try {
+          let t;
+          if (T) {
+            t = await T.core.invoke("fetch_prayer_times", {
+              lat: S.location.lat,
+              lon: S.location.lon,
+            });
+          } else {
+            const r = await fetch(
+              `https://api.aladhan.com/v1/timings?latitude=${S.location.lat}&longitude=${S.location.lon}&method=20`,
+            );
+            const d = await r.json();
+            t = d?.data?.timings;
+          }
+          if (t && t.Fajr) {
+            const cleanHm = (str) => String(str || "").slice(0, 5);
+            S.prayerTimes = {
+              date: day(),
+              list: [
+                { n: "Sholat Subuh", s: mn(cleanHm(t.Fajr)), d: 10 },
+                { n: "Sholat Dzuhur", s: mn(cleanHm(t.Dhuhr)), d: 10 },
+                { n: "Sholat Ashar", s: mn(cleanHm(t.Asr)), d: 10 },
+                { n: "Sholat Maghrib", s: mn(cleanHm(t.Maghrib)), d: 10 },
+                { n: "Sholat Isya", s: mn(cleanHm(t.Isha)), d: 10 },
+              ],
+            };
+            save();
+          }
+        } catch (e) {}
+      }
+
+      async function verifyLocationNow() {
+        note = "Mendeteksi lokasi real-time...";
+        render();
+        const getCoords = () =>
+          new Promise((resolve, reject) => {
+            if (!navigator.geolocation) return reject("no_geo");
+            navigator.geolocation.getCurrentPosition(
+              (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+              (err) => reject(err),
+              { enableHighAccuracy: true, timeout: 7000 },
+            );
+          });
+
+        try {
+          let loc = null;
+          try {
+            const coords = await getCoords();
+            if (T) {
+              loc = await T.core.invoke("reverse_geocode", coords);
+            } else {
+              const r = await fetch(
+                `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${coords.lat}&longitude=${coords.lon}&localityLanguage=id`,
+              );
+              const d = await r.json();
+              loc = {
+                lat: coords.lat,
+                lon: coords.lon,
+                city: d.city || d.locality || d.principalSubdivision || "Lokasi GPS",
+                country: d.countryName || "",
+              };
+            }
+          } catch (geoErr) {
+            if (T) {
+              loc = await T.core.invoke("detect_ip_location");
+            } else {
+              const r = await fetch("https://ipapi.co/json/");
+              const d = await r.json();
+              if (!d.latitude) throw "Gagal mendeteksi lokasi.";
+              loc = {
+                lat: d.latitude,
+                lon: d.longitude,
+                city: d.city || d.region || "Lokasi Terdeteksi",
+                country: d.country_name || "",
+              };
+            }
+          }
+          S.location = {
+            lat: +loc.lat,
+            lon: +loc.lon,
+            city: String(loc.city || "Lokasi"),
+            country: String(loc.country || ""),
+            verified: true,
+            verifiedAt: Date.now(),
+          };
+          save();
+          if (S.religion === "islam") {
+            await syncPrayerTimes();
+          }
+          note = `Lokasi terverifikasi: ${S.location.city}${S.location.country ? ", " + S.location.country : ""}. Semua fitur real-time aktif!`;
+          render();
+        } catch (err) {
+          note = "Gagal verifikasi lokasi: " + (typeof err === "string" ? err : err?.message || "pastikan internet/GPS aktif.");
+          render();
+        }
+      }
+
       function find(d, from, skip) {
         let t = Math.ceil(Math.max(from, mn(S.wake)) / 5) * 5;
         const b = [
           ...busy(),
+          ...worship().map((w) => ({ s: w.s, e: w.s + w.d })),
           ...S.items
             .filter((i) => i !== skip && i.st !== "skip")
             .map((i) => ({ s: i.s - 10, e: i.s + i.d + 10 })),
@@ -1312,6 +1490,57 @@
         save();
       };
 
+      async function fetchGeminiModels(keyInput = "") {
+        let list = [];
+        if (T) {
+          list = await T.core.invoke("list_gemini_models", {
+            key: keyInput || null,
+          });
+        } else {
+          const c = JSON.parse(localStorage.getItem("nzora_gemini") || "null");
+          const apiKey = keyInput || c?.key || "";
+          if (!apiKey) throw "Isi API key Gemini terlebih dahulu.";
+          const r = await fetch(
+            "https://generativelanguage.googleapis.com/v1beta/models?pageSize=100",
+            { headers: { "x-goog-api-key": apiKey } },
+          );
+          const d = await r.json();
+          if (!r.ok) throw d.error?.message || "Gagal mengambil daftar model.";
+          list = (d.models || [])
+            .filter(
+              (m) =>
+                (m.supportedGenerationMethods || []).includes("generateContent") &&
+                (m.name || "").includes("gemini"),
+            )
+            .map((m) => ({
+              id: m.name.replace(/^models\//, ""),
+              name: m.displayName || m.name.replace(/^models\//, ""),
+            }))
+            .reverse();
+        }
+        if (list.length) {
+          S.geminiModels = list;
+          if (!list.some((m) => m.id === S.geminiModel)) {
+            const preferred =
+              list.find((m) => m.id.includes("2.5-flash")) ||
+              list.find((m) => m.id.includes("flash")) ||
+              list[0];
+            S.geminiModel = preferred.id;
+            if (T && S.geminiConfigured) {
+              T.core.invoke("set_gemini_model", { model: S.geminiModel }).catch(() => {});
+            } else if (!T) {
+              const c = JSON.parse(localStorage.getItem("nzora_gemini") || "null");
+              if (c) {
+                c.model = S.geminiModel;
+                localStorage.setItem("nzora_gemini", JSON.stringify(c));
+              }
+            }
+          }
+          save();
+        }
+        return list;
+      }
+
       let wait = false;
       const show = () => {
         save();
@@ -1326,6 +1555,8 @@
           hari: new Date().toLocaleDateString("id-ID", { weekday: "long" }),
           tanggal: day(),
           jamSekarang: hm(now()),
+          lokasi: isLocVerified() ? `${S.location.city}, ${S.location.country}` : "belum diverifikasi",
+          agama: S.religion || "tidak dipilih",
           energi: S.energy,
           halWajib: parseMandatory().map((m) => `${m.n} (${m.d} menit)`),
           tujuan: S.goals.map((g) => ({
@@ -1345,6 +1576,10 @@
         });
 
       async function aiPlan() {
+        if (!isLocVerified()) {
+          note = "Verifikasi lokasi terlebih dahulu agar Gemini bisa menyusun jadwal real-time yang akurat.";
+          return show();
+        }
         if (isLocked()) {
           note = "Program hari ini sudah dikunci dan tidak bisa diubah sampai besok.";
           return show();
@@ -1520,24 +1755,36 @@
           S.date = today;
           S.lockedDate = "";
           S.items = [];
+          S.doneFixed = [];
+          S.doneReligion = [];
+          S.prayerTimes = null;
           S.energy = "sedang";
           S.ai = null;
           notifiedToday.clear();
           plan();
           save();
+          if (S.religion === "islam" && isLocVerified()) {
+            syncPrayerTimes().then(() => render());
+          }
         }
       }
 
       function stats() {
         const a = S.items.filter((i) => i.st !== "skip"),
-          done = a.filter((i) => i.st === "done").length;
+          b = busy(),
+          w = worship(),
+          doneItems = a.filter((i) => i.st === "done").length,
+          doneFix = b.filter((_, idx) => (S.doneFixed || []).includes("fix_" + idx)).length,
+          doneRel = w.filter((_, idx) => (S.doneReligion || []).includes("rel_" + idx)).length,
+          done = doneItems + doneFix + doneRel,
+          total = a.length + b.length + w.length;
         if (S.date) {
-          S.days[S.date] = { done, total: a.length };
+          S.days[S.date] = { done, total };
         }
         return {
           done,
-          total: a.length,
-          pc: a.length ? Math.round((done / a.length) * 100) : 0,
+          total,
+          pc: total ? Math.round((done / total) * 100) : 0,
         };
       }
 
@@ -1623,10 +1870,12 @@
       /* =========================================================
          VIEWS
          ========================================================= */
+      const LOGO_HTML = `<div class="brand"><span class="brand-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 18V6L14 18V6" stroke="#5ed4b5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 6H19L14 12H19" stroke="#f5b95b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="18" r="1.6" fill="#f5b95b"/></svg></span><span class="brand-word">N<span>Zora</span></span></div>`;
+
       function renderAuth() {
         return `<div class="auth-card">
-          <div class="badge">NZora Planner</div>
-          <h1 style="margin-top:10px;font-size:32px">${authMode === "login" ? "Selamat datang kembali" : "Buat akun baru"}</h1>
+          <div style="margin-bottom:14px">${LOGO_HTML}</div>
+          <h1 style="margin-top:6px;font-size:30px">${authMode === "login" ? "Selamat datang kembali" : "Buat akun baru"}</h1>
           <p class="mu">${authMode === "login" ? "Masuk untuk melanjutkan program harian dan progresmu." : "Daftar untuk mulai menyusun program harian dengan NZora."}</p>
           <div class="auth-tabs">
             <button class="${authMode === "login" ? "on" : ""}" data-a="authmode:login">Masuk</button>
@@ -1660,7 +1909,19 @@
             free = gap();
           const all = [
             ...S.items,
-            ...busy().map((b) => ({ ...b, d: b.e - b.s, fix: 1 })),
+            ...busy().map((b, idx) => ({
+              ...b,
+              id: "fix_" + idx,
+              d: b.e - b.s,
+              fix: 1,
+              st: (S.doneFixed || []).includes("fix_" + idx) ? "done" : "todo",
+            })),
+            ...worship().map((w, idx) => ({
+              ...w,
+              id: "rel_" + idx,
+              rel: 1,
+              st: (S.doneReligion || []).includes("rel_" + idx) ? "done" : "todo",
+            })),
           ].sort((a, b) => a.s - b.s);
           const rec = S.goals
             .filter(() => free >= 15 && !locked)
@@ -1669,7 +1930,10 @@
 
           return `<div class="hero">
             <div>
-              <div class="clock-pill"><span class="clock-dot"></span><span id="rt-clock">${clockStr()}</span></div>
+              <div class="row" style="gap:8px;margin-bottom:10px">
+                <div class="clock-pill" style="margin-bottom:0"><span class="clock-dot"></span><span id="rt-clock">${clockStr()}</span></div>
+                ${isLocVerified() ? `<span class="badge">📍 ${esc(S.location.city)}</span>` : `<span class="badge hi">📍 Lokasi belum diverifikasi</span>`}
+              </div>
               <h1>Selamat ${h < 11 ? "pagi" : h < 15 ? "siang" : h < 18 ? "sore" : "malam"}${S.name ? ", " + esc(S.name) : ""}</h1>
               <p class="mu">${new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
               <p>${x.done} dari ${x.total} aktivitas selesai.${streak >= 3 ? ` <span class="badge hi">🔥 Streak ${streak} hari</span>` : streak > 0 ? ` <span class="badge">Streak ${streak} hari</span>` : ""}</p>
@@ -1678,9 +1942,15 @@
           </div>
 
           ${
+            !isLocVerified()
+              ? `<div class="lock-banner"><span>📍 <b>Verifikasi lokasi diperlukan</b> untuk mengaktifkan jadwal adzan akurat, rekomendasi Gemini, dan kunci program real-time.</span><button class="p" data-a="verifyloc">Verifikasi Lokasi</button></div>`
+              : ""
+          }
+
+          ${
             locked
               ? `<div class="lock-banner"><span>🔒 <b>Program hari ini sudah dikunci.</b> Tidak dapat diubah lagi sampai hari baru besok.</span><span class="badge hi">Terkunci</span></div>`
-              : `<div class="draft-banner"><span>📝 <b>Mode Rencana:</b> Susun atau minta rekomendasi Gemini, lalu kunci jika sudah siap.</span><button class="p" data-a="lockprogram">Oke, Kunci Program Hari Ini</button></div>`
+              : `<div class="draft-banner"><span>📝 <b>Mode Rencana:</b> Susun atau minta rekomendasi Gemini, lalu kunci jika sudah siap.</span><button class="p" data-a="lockprogram" ${!isLocVerified() ? "disabled" : ""}>Oke, Kunci Program Hari Ini</button></div>`
           }
 
           ${
@@ -1695,7 +1965,7 @@
             <span>Energi</span>
             <select id="en" style="width:auto" ${locked ? "disabled" : ""}>${["rendah", "sedang", "tinggi"].map((e) => `<option ${e === S.energy ? "selected" : ""}>${e}</option>`).join("")}</select>
             <button data-a="plan" ${locked ? "disabled" : ""}>Susun ulang</button>
-            <button data-a="aiplan" ${locked ? "disabled" : ""}>✨ Rekomendasi Gemini</button>
+            <button data-a="aiplan" ${locked || !isLocVerified() ? "disabled" : ""}>✨ Rekomendasi Gemini</button>
           </div>
           <p role="status" class="mu">${esc(note)}</p>
 
@@ -1706,8 +1976,10 @@
             all
               .map((i) =>
                 i.fix
-                  ? `<div class="it"><small>${hm(i.s)}</small><div class="mu">${esc(i.n)}, ${i.d} menit</div></div>`
-                  : `<div class="it ${i.st}"><small>${hm(i.s)}</small><div><b>${esc(i.n)}</b> ${i.req ? `<span class="badge">Wajib</span>` : ""}<br><small>${i.d} menit. ${esc(i.why)}</small>${
+                  ? `<div class="it ${i.st}"><small>${hm(i.s)}</small><div><b>${esc(i.n)}</b> <span class="badge">Rutinitas</span><br><small>${i.d} menit. Kewajiban tetap harian.</small>${i.st === "todo" ? `<div class="row"><button data-a="donefix:${i.id}">Selesai</button></div>` : ""}</div></div>`
+                  : i.rel
+                    ? `<div class="it ${i.st}"><small>${hm(i.s)}</small><div><b>${esc(i.n)}</b> <span class="badge hi">Ibadah</span><br><small>${i.d} menit. Pengingat ibadah harian.</small>${i.st === "todo" ? `<div class="row"><button data-a="donerel:${i.id}">Selesai</button></div>` : ""}</div></div>`
+                    : `<div class="it ${i.st}"><small>${hm(i.s)}</small><div><b>${esc(i.n)}</b> ${i.req ? `<span class="badge">Wajib</span>` : ""}<br><small>${i.d} menit. ${esc(i.why)}</small>${
                       i.st === "todo" || i.st === "run"
                         ? `<div class="row"><button data-a="${i.st === "run" ? "done" : "start"}:${i.id}">${i.st === "run" ? "Selesai" : "Mulai"}</button>${!locked ? `<button data-a="move:${i.id}">Jadwalkan ulang</button>` : ""}</div>`
                         : i.st === "skip"
@@ -1850,6 +2122,29 @@
                 <option value="0" ${!S.notif ? "selected" : ""}>Non-aktif</option>
               </select></label>
             </div>
+            <div class="box" style="padding:14px 16px;margin:12px 0;background:var(--sf-soft)">
+              <div class="row" style="justify-content:space-between">
+                <span>📍 Lokasi: <b>${isLocVerified() ? esc(S.location.city + (S.location.country ? ", " + S.location.country : "")) : "Belum diverifikasi"}</b></span>
+                <button data-a="verifyloc">${isLocVerified() ? "Perbarui Lokasi" : "Verifikasi Lokasi"}</button>
+              </div>
+              <small class="mu">Diperlukan agar waktu adzan akurat sesuai daerahmu dan fitur real-time aktif.</small>
+            </div>
+            <label>Preferensi Ibadah / Agama (Opsional)<select id="srel">
+              ${[
+                ["", "Tidak dipilih (Opsional)"],
+                ["islam", "Islam (Otomatis 5 Waktu Sholat)"],
+                ["kristen", "Kristen (Saat Teduh, Renungan, Doa Malam)"],
+                ["katolik", "Katolik (Doa Pagi, Angelus, Doa Malam)"],
+                ["hindu", "Hindu (Puja Trisandya 3 Waktu)"],
+                ["buddha", "Buddha (Meditasi, Paritta, Metta)"],
+                ["konghucu", "Konghucu (Sembahyang Pagi & Refleksi Malam)"],
+              ]
+                .map(
+                  (r) =>
+                    `<option value="${r[0]}" ${r[0] === (S.religion || "") ? "selected" : ""}>${r[1]}</option>`,
+                )
+                .join("")}
+            </select></label>
             <div class="two">
               <label>Jam bangun<input id="sw" type="time" value="${S.wake}"></label>
               <label>Jam tidur (sebelum 24:00)<input id="ss" type="time" value="${S.sleep}"></label>
@@ -1863,18 +2158,26 @@
             <h2>AI Gemini</h2>
             <p class="mu" style="font-size:13.5px">Status: ${S.geminiConfigured ? '<span class="badge">API Key tersimpan</span>' : '<span class="badge hi">Belum diisi</span>'}. Gemini tetap membutuhkan API Key dari Google AI Studio agar Coach & Rekomendasi Program bisa berjalan.</p>
             <label>API key Gemini<input id="gk" type="password" autocomplete="off" placeholder="AIza..."></label>
-            <label>Model Gemini<select id="gm">
-              ${["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"].map((m) => `<option value="${m}" ${m === (S.geminiModel || DEFAULT_MODEL) ? "selected" : ""}>${m}</option>`).join("")}
+            <label>Model Gemini (${S.geminiModels && S.geminiModels.length ? S.geminiModels.length + " model dari API-mu" : "default"})<select id="gm">
+              ${(
+                S.geminiModels && S.geminiModels.length
+                  ? S.geminiModels
+                  : [
+                      { id: "gemini-2.5-flash", name: "Gemini 2.5 Flash (Rekomendasi)" },
+                      { id: "gemini-2.5-pro", name: "Gemini 2.5 Pro" },
+                      { id: "gemini-2.0-flash", name: "Gemini 2.0 Flash" },
+                    ]
+              )
+                .map(
+                  (m) =>
+                    `<option value="${esc(m.id)}" ${m.id === (S.geminiModel || DEFAULT_MODEL) ? "selected" : ""}>${esc(m.name)} (${esc(m.id)})</option>`,
+                )
+                .join("")}
             </select></label>
-            <button data-a="key">Simpan API key</button>
-          </div>
-
-          <div class="box">
-            <h2>Google Cloud OAuth</h2>
-            <p class="mu" style="font-size:13.5px">Isi Client ID & Client Secret (tipe <b>Desktop app</b> dari Google Cloud Console) untuk login Google OAuth asli.</p>
-            <label>Google Client ID<input id="gcid" type="text" placeholder="xxxx.apps.googleusercontent.com"></label>
-            <label>Google Client Secret<input id="gcsec" type="password" autocomplete="off" placeholder="GOCSPX-..."></label>
-            <button data-a="saveoauth">Simpan Google OAuth</button>
+            <div class="row">
+              <button data-a="key">Simpan API key</button>
+              <button data-a="loadmodels">🔄 Muat Model dari API</button>
+            </div>
           </div>
 
           <div class="box">
@@ -1890,22 +2193,7 @@
 
       function renderModal() {
         const root = $("#modal-root");
-        if (!showGoogleModal) {
-          root.innerHTML = "";
-          return;
-        }
-        root.innerHTML = `<div class="modal-backdrop">
-          <div class="modal-card">
-            <h2 style="margin-top:0">Setup Google Cloud OAuth</h2>
-            <p class="mu" style="font-size:13.5px">Masukkan <b>Client ID</b> & <b>Client Secret</b> (tipe <b>Desktop app</b> dari Google Cloud Console). Setelah disimpan, browser akan terbuka untuk login akun Google aslimu.</p>
-            <label>Google Client ID<input id="g-cid" placeholder="123456-abc.apps.googleusercontent.com"></label>
-            <label>Google Client Secret<input id="g-csec" type="password" autocomplete="off" placeholder="GOCSPX-..."></label>
-            <div class="row" style="margin-top:16px">
-              <button class="p" data-a="googlesubmit">Simpan & Login Google</button>
-              <button data-a="closegoogle">Batal</button>
-            </div>
-          </div>
-        </div>`;
+        if (root) root.innerHTML = "";
       }
 
       /* =========================================================
@@ -1930,18 +2218,20 @@
         nav.classList.remove("hidden");
         main.classList.remove("auth-mode");
 
-        nav.innerHTML = [
-          ["today", "Hari ini"],
-          ["goals", "Tujuan"],
-          ["coach", "Coach"],
-          ["progress", "Progres"],
-          ["settings", "Atur"],
-        ]
-          .map(
-            (t) =>
-              `<button class="${t[0] === tab ? "on" : ""}" data-a="tab:${t[0]}">${t[1]}</button>`,
-          )
-          .join("");
+        nav.innerHTML =
+          `<div class="nav-brand">${LOGO_HTML}</div>` +
+          [
+            ["today", "Hari ini"],
+            ["goals", "Tujuan"],
+            ["coach", "Coach"],
+            ["progress", "Progres"],
+            ["settings", "Atur"],
+          ]
+            .map(
+              (t) =>
+                `<button class="${t[0] === tab ? "on" : ""}" data-a="tab:${t[0]}">${t[1]}</button>`,
+            )
+            .join("");
         main.innerHTML = views[tab]();
         renderModal();
         tick();
@@ -1972,9 +2262,9 @@
             String(s % 60).padStart(2, "0");
         }
 
-        // Real-time schedule notification check
+        // Real-time schedule notification check (only when location is verified)
         const curMin = now();
-        if (S.notif && curMin !== lastMinuteChecked) {
+        if (S.notif && isLocVerified() && curMin !== lastMinuteChecked) {
           lastMinuteChecked = curMin;
           for (const item of S.items) {
             if (item.st === "todo" && item.s === curMin && !notifiedToday.has(item.id)) {
@@ -2054,7 +2344,7 @@
         }
         if (a === "opengoogle") {
           if (!T) {
-            authErr = "Login Google Cloud OAuth berjalan di aplikasi desktop NZora (bukan mode browser biasa).";
+            authErr = "Login Google Cloud OAuth berjalan di aplikasi NZora (bukan mode browser biasa).";
             render();
             return;
           }
@@ -2062,8 +2352,8 @@
             try {
               const configured = await T.core.invoke("has_google_oauth");
               if (!configured) {
-                showGoogleModal = true;
-                renderModal();
+                authErr = "Login Google belum diaktifkan pada build ini. Gunakan login biasa atau build via GitHub Actions dengan Secrets.";
+                render();
                 return;
               }
               googleBusy = true;
@@ -2101,53 +2391,6 @@
           })();
           return;
         }
-        if (a === "closegoogle") {
-          showGoogleModal = false;
-          renderModal();
-          return;
-        }
-        if (a === "googlesubmit") {
-          const cid = V("g-cid");
-          const csec = $("#g-csec")?.value.trim() || "";
-          if (!cid) {
-            showToast("Masukkan Google Cloud Client ID terlebih dahulu.");
-            return;
-          }
-          if (!T) {
-            showToast("OAuth hanya berjalan di aplikasi Tauri.");
-            return;
-          }
-          T.core
-            .invoke("save_google_oauth", { clientId: cid, clientSecret: csec })
-            .then(() => {
-              showGoogleModal = false;
-              renderModal();
-              $("[data-a=opengoogle]")?.click();
-            })
-            .catch((err) => showToast(String(err)));
-          return;
-        }
-        if (a === "saveoauth") {
-          const cid = V("gcid");
-          const csec = $("#gcsec")?.value.trim() || "";
-          if (!T) {
-            note = "Pengaturan OAuth hanya tersedia di aplikasi desktop Tauri.";
-          } else if (!cid) {
-            note = "Isi Google Client ID dulu.";
-          } else {
-            T.core
-              .invoke("save_google_oauth", { clientId: cid, clientSecret: csec })
-              .then(() => {
-                note = "Google Cloud OAuth tersimpan.";
-                render();
-              })
-              .catch((err) => {
-                note = String(err);
-                render();
-              });
-            return;
-          }
-        }
         if (a === "logout") {
           save();
           AUTH.currentEmail = null;
@@ -2169,8 +2412,14 @@
           tab = v;
           edit = null;
         }
+        if (a === "verifyloc") {
+          verifyLocationNow();
+          return;
+        }
         if (a === "lockprogram") {
-          if (!S.items.length) {
+          if (!isLocVerified()) {
+            note = "Verifikasi lokasi terlebih dahulu sebelum mengunci program.";
+          } else if (!S.items.length) {
             note = "Belum ada aktivitas di jadwal. Tambahkan tujuan atau hal wajib dulu.";
           } else {
             S.lockedDate = day();
@@ -2195,6 +2444,40 @@
             min: Math.min(m, i.d * 2),
           });
           note = `Selesai: ${i.n}. ${m} menit tercatat.`;
+        }
+        if (a === "donefix") {
+          if (!Array.isArray(S.doneFixed)) S.doneFixed = [];
+          if (!S.doneFixed.includes(v)) {
+            S.doneFixed.push(v);
+            const idxNum = +v.replace("fix_", "");
+            const fxItem = busy()[idxNum];
+            if (fxItem) {
+              S.log.push({
+                date: day(),
+                g: v,
+                n: fxItem.n,
+                min: fxItem.e - fxItem.s,
+              });
+              note = `Selesai: ${fxItem.n}. ${fxItem.e - fxItem.s} menit tercatat.`;
+            }
+          }
+        }
+        if (a === "donerel") {
+          if (!Array.isArray(S.doneReligion)) S.doneReligion = [];
+          if (!S.doneReligion.includes(v)) {
+            S.doneReligion.push(v);
+            const idxNum = +v.replace("rel_", "");
+            const wItem = worship()[idxNum];
+            if (wItem) {
+              S.log.push({
+                date: day(),
+                g: v,
+                n: wItem.n,
+                min: wItem.d,
+              });
+              note = `Selesai: ${wItem.n}. ${wItem.d} menit tercatat.`;
+            }
+          }
         }
         if (a === "move" && i) move(i);
         if (a === "plan") plan();
@@ -2272,11 +2555,15 @@
           edit = null;
         }
         if (a === "key") {
-          if (!V("gk")) note = "Isi API key Gemini dulu.";
+          const kVal = V("gk");
+          if (!kVal) note = "Isi API key Gemini dulu.";
           else {
-            saveKey(V("gk"), V("gm") || DEFAULT_MODEL)
-              .then(() => {
-                note = "API key Gemini tersimpan.";
+            saveKey(kVal, V("gm") || DEFAULT_MODEL)
+              .then(() => fetchGeminiModels(kVal).catch(() => []))
+              .then((list) => {
+                note = list.length
+                  ? `API key tersimpan & ${list.length} model Gemini berhasil dimuat otomatis.`
+                  : "API key Gemini tersimpan.";
                 render();
               })
               .catch((x) => {
@@ -2284,6 +2571,22 @@
                 render();
               });
           }
+        }
+        if (a === "loadmodels") {
+          note = "Mengambil daftar model yang tersedia untuk API key-mu...";
+          render();
+          fetchGeminiModels(V("gk"))
+            .then((list) => {
+              note = list.length
+                ? `Berhasil memuat ${list.length} model Gemini dari API key-mu.`
+                : "Tidak ada model yang ditemukan untuk API key ini.";
+              render();
+            })
+            .catch((x) => {
+              note = String(x);
+              render();
+            });
+          return;
         }
         if (a === "ask") {
           const c = { q: v, a: "..." };
@@ -2322,10 +2625,14 @@
               sleep: V("ss"),
               busy: V("sb"),
               mandatory: V("smand"),
+              religion: V("srel"),
               theme: V("th"),
               notif: notifOn,
             });
             if (!isLocked()) plan();
+            if (S.religion === "islam" && isLocVerified()) {
+              syncPrayerTimes().then(() => render());
+            }
             note = isLocked()
               ? "Pengaturan disimpan. Perubahan jadwal berlaku besok."
               : "Pengaturan disimpan & jadwal diperbarui.";
@@ -2344,6 +2651,19 @@
           S.theme = e.target.value;
           document.documentElement.dataset.theme = S.theme;
           save();
+        }
+        if (e.target.id === "gm") {
+          S.geminiModel = e.target.value;
+          save();
+          if (T && S.geminiConfigured) {
+            T.core.invoke("set_gemini_model", { model: S.geminiModel }).catch(() => {});
+          } else if (!T) {
+            const c = JSON.parse(localStorage.getItem("nzora_gemini") || "null");
+            if (c) {
+              c.model = S.geminiModel;
+              localStorage.setItem("nzora_gemini", JSON.stringify(c));
+            }
+          }
         }
       });
 
